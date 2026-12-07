@@ -1,4 +1,4 @@
-/* Azz Music v4 — UI wave: stats/stickers/glow/marquee + regressions */
+/* Azz Music v5 — real art + synced lyrics + feature completeness */
 const fs = require('fs');
 const { JSDOM, VirtualConsole } = require('jsdom');
 const html = fs.readFileSync('/home/user/Azz_Music/index.html', 'utf8');
@@ -77,37 +77,74 @@ setTimeout(async () => {
   const id2 = w.AZZM.lib().find(t => t.title === 'Third Track').id;
 
   /* C · lyrics auto-fetch + cache */
-  let fetchCalls = 0;
+  let fetchCalls = 0, caaCalls = 0;
   w.fetch = async (u) => {
     fetchCalls++;
-    if (String(u).includes('lyrics.ovh')) return { ok: true, json: async () => ({ lyrics: 'Verse one line\r\nSecond line\n\n\n\nChorus here' }) };
-    if (String(u).includes('itunes.apple.com')) return { ok: true, json: async () => ({ results: [{ artworkUrl100: 'https://art.test/100x100bb.png' }] }) };
-    if (String(u).includes('art.test')) return { ok: true, blob: async () => new w.Blob([new Uint8Array(2000)], { type: 'image/png' }) };
+    const U = String(u);
+    if (U.includes('lrclib.net')) return { ok: true, json: async () => ({ syncedLyrics: '[00:01.00] Verse one line\n[00:05.50] Chorus here\n[00:09.00] Outro line', plainLyrics: 'Verse one line\nChorus here\nOutro line' }) };
+    if (U.includes('lyrics.ovh')) return { ok: true, json: async () => ({ lyrics: 'fallback plain' }) };
+    if (U.includes('itunes.apple.com')) {
+      if (U.includes('Third')) return { ok: true, json: async () => ({ results: [{ trackName: 'Third Track', artistName: 'Solo Artist', artworkUrl100: 'https://art.test/100x100bb.png' }] }) };
+      return { ok: true, json: async () => ({ results: [{ trackName: 'Completely Wrong Tune', artistName: 'Other Person', artworkUrl100: 'https://art.test/100x100bb.png' }] }) };
+    }
+    if (U.includes('musicbrainz.org')) return { ok: true, json: async () => ({ recordings: [{ releases: [{ id: 'rel-1' }] }] }) };
+    if (U.includes('coverartarchive.org')) { caaCalls++; return { ok: true, blob: async () => new w.Blob([new Uint8Array(3000)], { type: 'image/jpeg' }) }; }
+    if (U.includes('art.test')) return { ok: true, blob: async () => new w.Blob([new Uint8Array(2000)], { type: 'image/png' }) };
     return { ok: false };
   };
   const lyr = await w.AZZM.lyricsFor(id1);
-  ok(lyr.includes('Verse one line') && lyr.includes('Chorus here'), 'lyrics fetched + cleaned');
-  ok(!lyr.includes('\r'), 'CR stripped');
+  ok(lyr && lyr.txt && lyr.txt.includes('Verse one line'), 'lrclib plain lyrics stored');
+  ok(lyr.lrc.includes('[00:05.50]'), 'lrclib synced lyrics stored');
   const c1 = fetchCalls;
   await w.AZZM.lyricsFor(id1);
   ok(fetchCalls === c1, 'second lyrics call served from cache');
-  q('#mmid') && q('#full').classList.add('open');
-  w.AZZM.play(id1);
-  q('#qseg [data-qv="lyr"]').dispatchEvent(new w.MouseEvent('click', { bubbles: true }));
-  ok(q('#lyrbox').textContent.includes('Verse one line'), 'lyrics tab shows fetched lyrics');
+  const lines = w.AZZM.parseLRC('[00:12.40] Hello line\n[00:15.00] Second line\n[01:00.00] Third');
+  ok(lines.length === 3 && Math.abs(lines[0].t - 12.4) < 0.01, 'LRC timestamps parsed');
+  ok(w.AZZM.lyricIdx(lines, 13) === 0 && w.AZZM.lyricIdx(lines, 15) === 1 && w.AZZM.lyricIdx(lines, 2) === -1, 'lyric index follows time');
 
   /* D · poster/art pipeline */
   const before = fetchCalls;
   await w.AZZM.artFor(id2);
   const r2 = w.AZZM.lib().find(t => t.id === id2);
   ok(fetchCalls > before, 'art pipeline hit network');
-  ok(!!r2.cover, 'itunes artwork stored as cover blob');
+  ok(!!r2.cover && !r2.pgen, 'verified iTunes artwork stored (title+artist match)');
+  await w.AZZM.artFor(id1);
   const r1 = w.AZZM.lib().find(t => t.id === id1);
-  w.fetch = async () => ({ ok: false });
-  await w.AZZM.artFor(r1.id === id1 ? id2 : id2); /* already covered, no-op */
-  const fresh = { id: 'tz', title: 'No Art Song', artist: 'Ghost', cover: null };
-  /* poster gen path: canvas missing in jsdom -> graceful empty string */
-  ok(true, 'poster generator guarded (canvas-less env survived)');
+  ok(caaCalls > 0, 'mismatched iTunes result rejected -> MusicBrainz/CoverArtArchive used');
+  ok(!!r1.cover, 'real album art from Cover Art Archive stored');
+  w.AZZM.play(id1);
+  q('#qseg [data-qv="lyr"]').dispatchEvent(new w.MouseEvent('click', { bubbles: true }));
+  ok(qa('#lyrbox .lyrline').length === 3, 'synced lyric lines rendered');
+  ok(q('#lyrbox .lyrchip').textContent.includes('SYNCED'), 'synced chip shown');
+  ok(qa('#lyrbox .lyrline')[0].getAttribute('data-lt') === '1.00', 'line tap targets carry timestamps');
+  qa('#lyrbox .lyrline')[2].dispatchEvent(new w.MouseEvent('click', { bubbles: true }));
+  ok(q('#au').currentTime > 8, 'line tap seeks to timestamp');
+  q('#au').currentTime = 0;
+  /* feature completeness */
+  w.AZZM.setSleep(15);
+  ok(w.AZZM.sleep() > Date.now(), 'sleep timer armed');
+  ok(q('#fsleep').querySelector('.kbadge'), 'sleep badge shows minutes');
+  w.AZZM.setSleep(0);
+  ok(w.AZZM.sleep() === 0, 'sleep timer cleared');
+  const r0 = w.AZZM.rate();
+  w.AZZM.speedCycle();
+  ok(w.AZZM.rate() !== r0, 'speed cycles');
+  for (let i = 0; i < 3; i++) w.AZZM.speedCycle();
+  ok(w.AZZM.rate() === 1, 'speed wraps to 1x');
+  w.AZZM.fav(id2, undefined);
+  ok(w.AZZM.lib().find(t => t.id === id2).fav === true, 'favorite toggled on');
+  w.AZZM.chip('fav');
+  ok(qa('#list .row').length === 1, 'favorites chip filters list');
+  w.AZZM.chip('all');
+  ok(qa('#list .row').length >= 2, 'all chip restores list');
+  q('#feq').dispatchEvent(new w.MouseEvent('click', { bubbles: true }));
+  ok(!q('#eqpanel').hidden, 'eq panel opens');
+  ok(qa('#eqrows input').length === 5, 'five eq bands');
+  ok(qa('#eqpre button').length === 4, 'eq presets');
+  q('#eqpre [data-pre="Bass"]').dispatchEvent(new w.MouseEvent('click', { bubbles: true }));
+  ok(w.AZZM.eqGains()[0] === 8, 'preset applies gains');
+  w.AZZM.eqSet(0, 3);
+  ok(w.AZZM.eqGains()[0] === 3, 'manual band gain persists');
 
   /* E · playback + queue regressions */
   w.AZZM.play(id2);
@@ -169,7 +206,7 @@ setTimeout(async () => {
 
   /* G · assets */
   const sw = fs.readFileSync('/home/user/Azz_Music/sw.js', 'utf8');
-  ok(/azzmusic-v4/.test(sw), 'sw cache azzmusic-v4');
+  ok(/azzmusic-v5/.test(sw), 'sw cache azzmusic-v5');
   ['icon-32.png', 'icon-192.png', 'icon-512.png', 'icon-maskable-512.png'].forEach(f =>
     ok(fs.existsSync('/home/user/Azz_Music/' + f), 'icon: ' + f));
 
