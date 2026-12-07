@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Azz Music — Android App (APK)</title>
+<meta name="theme-color" content="#0e0e10">
+<style>
+  :root{
+    --bg:#0e0e10; --panel:#17171a; --line:#26262b; --fg:#f4f4f5; --mut:#a1a1aa;
+    --acc:#f5c518; --acc2:#7dd3fc; --ok:#4ade80;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--fg);
+    font:16px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    -webkit-text-size-adjust:100%}
+  .wrap{max-width:680px;margin:0 auto;padding:28px 18px 60px}
+  .top{display:flex;align-items:center;gap:16px}
+  .icon{width:74px;height:74px;border-radius:18px;border:1px solid var(--line);background:#000}
+  h1{margin:0;font-size:26px;letter-spacing:.2px}
+  .sub{margin:4px 0 0;color:var(--mut);font-size:14px}
+  .card{margin-top:22px;background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:20px}
+  .dl{display:block;width:100%;text-align:center;background:var(--acc);color:#151515;
+    font-weight:800;font-size:18px;letter-spacing:.4px;text-decoration:none;
+    padding:16px 18px;border-radius:14px}
+  .dl:active{transform:scale(.99)}
+  .meta{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+  .chip{border:1px solid var(--line);border-radius:999px;padding:6px 11px;color:var(--mut);font-size:12.5px}
+  h2{font-size:15px;letter-spacing:1.2px;text-transform:uppercase;color:var(--mut);margin:26px 0 10px}
+  ol,ul{margin:0;padding-left:20px}
+  li{margin:7px 0}
+  .note{border-left:3px solid var(--acc2);background:#12181d;border-radius:0 12px 12px 0;
+    padding:12px 14px;color:#dbeafe;font-size:14px;margin-top:14px}
+  .grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  @media(max-width:560px){.grid{grid-template-columns:1fr}}
+  .feat{background:#101013;border:1px solid var(--line);border-radius:12px;padding:11px 13px;font-size:14px;color:#e4e4e7}
+  a.plain{color:var(--acc2)}
+  .hash{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:11.5px;color:#71717a;word-break:break-all}
+  .foot{margin-top:26px;color:#71717a;font-size:12.5px;text-align:center}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="top">
+    <img class="icon" src="icon-512.png" alt="Azz Music icon">
+    <div>
+      <h1>Azz Music</h1>
+      <p class="sub">Android app &middot; offline player with lyrics</p>
+    </div>
+  </div>
+
+  <div class="card">
+    <a class="dl" href="AzzMusic.apk" download>DOWNLOAD APK</a>
+    <div class="meta">
+      <span class="chip">Version 11</span>
+      <span class="chip">37 KB</span>
+      <span class="chip">Android 7.0+ (API 24)</span>
+      <span class="chip">No ads &middot; No tracking</span>
+      <span class="chip">com.arbazx1407.azzmusic</span>
+    </div>
+    <div class="note">
+      The APK is a native shell: your library, lyrics and settings stay inside the app on your phone.
+      First launch needs internet once — after that the app opens offline.
+    </div>
+  </div>
+
+  <h2>How to install</h2>
+  <ol>
+    <li>Tap <b>DOWNLOAD APK</b> on your phone.</li>
+    <li>Open the downloaded file. If Android blocks it, allow <b>Install unknown apps</b> for your browser, then open it again.</li>
+    <li>Tap <b>Install</b>, then open <b>Azz Music</b> from your home screen.</li>
+    <li>Inside the app tap <b>SCAN</b> and pick your music folder — songs are imported automatically.</li>
+  </ol>
+
+  <h2>What you get</h2>
+  <div class="grid">
+    <div class="feat">Folder scan — pick a folder, every song is imported</div>
+    <div class="feat">Background playback with a persistent notification</div>
+    <div class="feat">Lock-screen and headset controls</div>
+    <div class="feat">Real album art from file tags</div>
+    <div class="feat">Synced lyrics that scroll with the song</div>
+    <div class="feat"><b>WRITE IN ENGLISH LETTERS</b> — Tamil, Telugu, Hindi and more, romanised offline</div>
+    <div class="feat">Lyrics editor with LRC time stamps</div>
+    <div class="feat">EQ, speed, sleep timer, favourites, playlists, stats</div>
+  </div>
+
+  <h2>Updating later</h2>
+  <ul>
+    <li>A new APK installs straight over the old one — your library and lyrics are kept.</li>
+    <li>Updates only work if the new APK is signed with the same key (this page always serves the current signed build).</li>
+  </ul>
+
+  <h2>Verify the download (optional)</h2>
+  <p class="hash">SHA-256 · f03e2fccbd8a805c7a632fbe9ee3bf8fcbc7f95c424cadf1871dd9d9147fb6a7</p>
+
+  <p style="margin-top:22px">Prefer not to install anything? <a class="plain" href="./">Open the web app</a> — same features, works offline after the first visit.</p>
+
+  <p class="foot">Azz Music &middot; built for Arbaz &middot; self-hosted on GitHub Pages</p>
+</div>
+</body>
+</html>
