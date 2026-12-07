@@ -1,4 +1,4 @@
-/* Azz Music v6 — lyrics everywhere: search fallback + manual picker + live line */
+/* Azz Music v7 — GitHub-hosted AZZ DB first + contribution loop */
 const fs = require('fs');
 const { JSDOM, VirtualConsole } = require('jsdom');
 const html = fs.readFileSync('/home/user/Azz_Music/index.html', 'utf8');
@@ -77,10 +77,15 @@ setTimeout(async () => {
   const id2 = w.AZZM.lib().find(t => t.title === 'Third Track').id;
 
   /* C · lyrics auto-fetch + cache */
-  let fetchCalls = 0, caaCalls = 0;
+  let fetchCalls = 0, caaCalls = 0, lrclibCalls = 0;
   w.fetch = async (u) => {
     fetchCalls++;
     const U = String(u);
+    if (U.includes('azzlyrics')) {
+      if (U.includes('index.json')) return { ok: true, json: async () => [{ s: 'nightdrive-azzband', t: 'Night Drive', a: 'Azz Band', d: 200, sy: 1 }] };
+      return { ok: true, json: async () => ({ title: 'Night Drive', artist: 'Azz Band', lrc: '[00:01.00] Verse one line\n[00:05.50] Chorus here\n[00:09.00] Outro line', txt: 'Verse one line\nChorus here\nOutro line' }) };
+    }
+    if (U.includes('lrclib.net')) { lrclibCalls++; }
     if (U.includes('lrclib.net/api/get')) return { ok: false };
     if (U.includes('lrclib.net/api/search')) {
       const qq = decodeURIComponent(U.split('q=')[1] || '').toLowerCase();
@@ -100,7 +105,8 @@ setTimeout(async () => {
   const lyr = await w.AZZM.lyricsFor(id1);
   ok(lyr && lyr.txt && lyr.txt.includes('Verse one line'), 'lrclib plain lyrics stored');
   ok(lyr.lrc.includes('[00:05.50]'), 'lrclib synced lyrics stored');
-  ok(lyr.src === 'LRCLIB SEARCH', 'search fallback tagged as source when exact get misses');
+  ok(lyr.src === 'AZZ DB', 'GitHub-hosted AZZ DB is first lyrics source');
+  ok(lrclibCalls === 0, 'lrclib not queried when AZZ DB hits');
   const c1 = fetchCalls;
   await w.AZZM.lyricsFor(id1);
   ok(fetchCalls === c1, 'second lyrics call served from cache');
@@ -143,6 +149,11 @@ setTimeout(async () => {
   await new Promise(r2 => setTimeout(r2, 40));
   ok(qa('#lyrbox .lyrline').length === 3, 'picked result applied as synced lyrics');
   ok(q('#lyrbox .lyrchip').textContent.includes('MANUAL'), 'manual pick tagged');
+  ok(w.AZZM.contribs().length === 1, 'manual pick queued as GitHub contribution');
+  ok(!!q('#contribchip'), 'publish chip visible in lyrics view');
+  q('#contribchip').dispatchEvent(new w.MouseEvent('click', { bubbles: true }));
+  await new Promise(r2 => setTimeout(r2, 30));
+  ok(w.AZZM.contribs()[0].s === 'thirdtrack-soloartist', 'contribution slug normalized');
   q('#au').currentTime = 0;
   /* feature completeness */
   w.AZZM.setSleep(15);
@@ -230,7 +241,7 @@ setTimeout(async () => {
 
   /* G · assets */
   const sw = fs.readFileSync('/home/user/Azz_Music/sw.js', 'utf8');
-  ok(/azzmusic-v6/.test(sw), 'sw cache azzmusic-v6');
+  ok(/azzmusic-v7/.test(sw), 'sw cache azzmusic-v7');
   ['icon-32.png', 'icon-192.png', 'icon-512.png', 'icon-maskable-512.png'].forEach(f =>
     ok(fs.existsSync('/home/user/Azz_Music/' + f), 'icon: ' + f));
 
