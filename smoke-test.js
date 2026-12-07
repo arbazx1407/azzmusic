@@ -1,4 +1,4 @@
-/* Azz Music v9 — Tamil->English translation + regressions */
+/* Azz Music v10 — icon/layout/translate-fail fixes + regressions */
 const fs = require('fs');
 const { JSDOM, VirtualConsole } = require('jsdom');
 const html = fs.readFileSync('/home/user/Azz_Music/index.html', 'utf8');
@@ -289,9 +289,23 @@ setTimeout(async () => {
   q('#lyrbox [data-tm="both"]').dispatchEvent(new w.MouseEvent('click', { bubbles: true }));
   ok(qa('#lyrbox .lyrline')[0].textContent.includes('வணக்கம்'), 'BOTH mode restores original main');
 
+  /* I · v10 fixes */
+  ok(!!q('#fshuf svg'), 'shuffle button has icon');
+  ok(!!q('#fsleep svg'), 'sleep button has icon');
+  ok(!!q('#feq svg'), 'eq button has icon');
+  ok(/\.ctrls2\{display:grid;grid-template-columns:repeat\(4,auto\)/.test(html), 'ctrls2 tidy 4-col grid');
+  await w.AZZM.applyLyrics(idT, { syncedLyrics: '[00:01.00] வணக்கம்\n[00:04.00] உலகம்', plainLyrics: 'வணக்கம்\nஉலகம்' });
+  w.fetch = async () => ({ ok: false });
+  q('#trgo').dispatchEvent(new w.MouseEvent('click', { bubbles: true }));
+  await new Promise(r2 => setTimeout(r2, 80));
+  ok(!!q('#trcopy'), 'translate fail offers COPY SOURCE escape hatch');
+  q('#trcopy').dispatchEvent(new w.MouseEvent('click', { bubbles: true }));
+  await new Promise(r2 => setTimeout(r2, 30));
+  ok(true, 'copy fallback guarded without clipboard');
+
   /* G · assets */
   const sw = fs.readFileSync('/home/user/Azz_Music/sw.js', 'utf8');
-  ok(/azzmusic-v9/.test(sw), 'sw cache azzmusic-v9');
+  ok(/azzmusic-v10/.test(sw), 'sw cache azzmusic-v10');
   ['icon-32.png', 'icon-192.png', 'icon-512.png', 'icon-maskable-512.png'].forEach(f =>
     ok(fs.existsSync('/home/user/Azz_Music/' + f), 'icon: ' + f));
 

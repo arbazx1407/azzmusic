@@ -180,7 +180,7 @@ main{padding:10px 0 150px;position:relative;z-index:2}
   border-radius:14px;box-shadow:var(--sh3)}
 .ctrls .gbtn .ic{width:24px;height:24px}
 .ctrls .gbtn:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--shc)}
-.ctrls2{display:flex;align-items:center;justify-content:center;gap:22px;margin:0 0 20px}
+.ctrls2{display:grid;grid-template-columns:repeat(4,auto);justify-content:center;gap:14px 18px;margin:0 0 20px}
 .ctrls2 .gbtn{width:44px;height:44px;border:var(--bw) solid var(--bdc);background:var(--card);color:var(--mut);
   border-radius:12px;box-shadow:var(--sh3);position:relative}
 .ctrls2 .gbtn.tog{color:var(--ink);background:color-mix(in srgb,var(--acc) 60%,var(--card))}
@@ -199,17 +199,17 @@ main{padding:10px 0 150px;position:relative;z-index:2}
 .qn{font:800 11px var(--fm);text-align:right}
 .qt{font-weight:800;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:inherit;display:block}
 .qa{font-size:11px;opacity:.8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block;font-weight:600}
-.lyrcard{background:var(--card);border:var(--bw) solid var(--bdc);border-radius:var(--rad);box-shadow:var(--sh3);
+.lyrcard{text-align:left;background:var(--card);border:var(--bw) solid var(--bdc);border-radius:var(--rad);box-shadow:var(--sh3);
   padding:16px;max-height:46vh;overflow-y:auto}
 .lyrcard pre{margin:0;white-space:pre-wrap;font:600 14px/1.75 var(--f);color:var(--ink2)}
 .lyrstate{text-align:center;color:var(--mut);font-weight:700;font-size:13px;padding:22px 10px;
   border:var(--bw) dashed var(--line2);border-radius:var(--rad);background:color-mix(in srgb,var(--card) 60%,transparent)}
 .lyrstate .ic{width:18px;height:18px;color:var(--s1);vertical-align:-4px;margin-right:6px}
-.lyrsearch{display:flex;gap:8px;margin:10px 0}
+.lyrsearch{display:flex;gap:8px;margin:10px 0;text-align:left}
 .lyrsearch input{flex:1;background:var(--card);border:var(--bw) solid var(--bdc);border-radius:999px;
   padding:9px 14px;color:var(--ink);outline:none;min-width:0}
 .lyrres{display:flex;flex-direction:column;gap:7px}
-.lyrtools{display:flex;gap:7px;justify-content:center;margin:0 0 10px;flex-wrap:wrap}
+.lyrtools{margin:0 0 10px}
 .lyrta{width:100%;min-height:38vh;resize:vertical;background:var(--card);border:var(--bw) solid var(--bdc);
   border-radius:var(--rad2);padding:12px;font:600 13px/1.6 var(--fm);color:var(--ink);outline:none;box-shadow:var(--sh3)}
 .lyrta:focus{border-color:var(--line2)}
@@ -218,11 +218,11 @@ main{padding:10px 0 150px;position:relative;z-index:2}
 .lyrhint{color:var(--mut);font:700 10.5px/1.5 var(--f);margin-top:8px}
 .lyren{display:block;color:var(--mut);font:700 12.5px/1.45 var(--f);margin-top:3px}
 .lyrline.on .lyren{color:color-mix(in srgb,var(--ink) 75%,transparent)}
-.trbar{display:flex;gap:7px;justify-content:center;align-items:center;margin:0 0 10px;flex-wrap:wrap}
+.trbar{margin:0 0 10px}
 .lyrpre{margin:0;white-space:pre-wrap;font:600 14px/1.75 var(--f);color:var(--ink2)}
 .lyrpre.en{color:var(--mut);font-size:13px;border-top:2px dashed var(--line);margin-top:10px;padding-top:10px}
 /* ---- v5: synced lyrics, eq, chips, badges ---- */
-.ctrls2{flex-wrap:wrap;gap:14px}
+
 .kbadge{position:absolute;bottom:3px;right:4px;font:900 7.5px var(--fm);line-height:1;color:var(--ink)}
 .chips{display:flex;gap:7px;padding:0 0 10px;overflow-x:auto;scrollbar-width:none}
 .chips::-webkit-scrollbar{display:none}
@@ -230,7 +230,7 @@ main{padding:10px 0 150px;position:relative;z-index:2}
   padding:6px 13px;font:800 12px var(--f);box-shadow:var(--sh3);display:inline-flex;align-items:center;gap:6px}
 .chip .ic{width:14px;height:14px}
 .chip.on{background:var(--line2);color:var(--bg)}
-.lyrsync{display:flex;flex-direction:column;gap:2px;max-height:46vh;overflow-y:auto;padding:4px}
+.lyrsync{display:flex;flex-direction:column;gap:2px;max-height:46vh;overflow-y:auto;padding:4px;text-align:left}
 .lyrline{border:0;background:none;text-align:left;border-radius:12px;padding:9px 12px;color:var(--mut);
   font:700 15px/1.5 var(--f);transition:.25s;width:100%}
 .lyrline.past{opacity:.55}
@@ -451,7 +451,9 @@ share:'<circle cx="6" cy="12" r="2.6"/><circle cx="17.5" cy="5.5" r="2.6"/><circ
 spd:'<circle cx="12" cy="13" r="7.5"/><path d="M12 13l3.2-3.2"/><path d="M9 3.5h6"/>',
 up:'<path d="M12 19.5v-10"/><path d="m7.5 13.5 4.5-4.5 4.5 4.5"/><path d="M5 4.5h14"/>',
 edit:'<path d="M4 20h4L19.5 8.5a2.1 2.1 0 0 0-3-3L5 17Z"/><path d="m13.5 6.5 3 3"/>',
-clip:'<rect x="5" y="4.5" width="14" height="16.5" rx="2.5"/><path d="M9 4.5V3h6v1.5"/><path d="m9 13 2 2 4-4.5"/>'};
+clip:'<rect x="5" y="4.5" width="14" height="16.5" rx="2.5"/><path d="M9 4.5V3h6v1.5"/><path d="m9 13 2 2 4-4.5"/>',
+sleep:'<path d="M20 15A8.5 8.5 0 0 1 9.5 4.5 8.5 8.5 0 1 0 20 15Z"/><path d="M13.5 3.5h4l-4 4.5h4"/>',
+eq:'<path d="M5 20v-6M5 10V4M12 20v-8M12 8V4M19 20v-3M19 13V4"/><circle cx="5" cy="12" r="2"/><circle cx="12" cy="10" r="2"/><circle cx="19" cy="15" r="2"/>'};
 function iconSVG(k){return '<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+(IC[k]||IC.music)+'</svg>';}
 /* ---------- pixel font ---------- */
 var PXF={
@@ -631,9 +633,15 @@ function renderFull(){
   $("tdur").textContent=fmt(r.dur||au.duration);
   $("fplay").innerHTML=iconSVG(PLAYING?"pause":"play");
   $("mplay").innerHTML=iconSVG(PLAYING?"pause":"play");
+  $("fshuf").innerHTML=iconSVG("shuf");
   $("fshuf").classList.toggle("tog",SHUF);
+  $("fsleep").innerHTML=iconSVG("sleep");
+  $("feq").innerHTML=iconSVG("eq");
   $("frep").classList.toggle("tog",REP>0);
   $("frep").innerHTML=iconSVG("rep")+(REP===2?'<span class="rpbadge">1</span>':"");
+  $("fshuf").innerHTML=iconSVG("shuf");
+  $("fsleep").innerHTML=iconSVG("sleep");
+  $("feq").innerHTML=iconSVG("eq");
   $("fvolw").innerHTML=iconSVG(MUTED||VOL===0?"mute":"vol");
   $("fvolw").classList.toggle("tog",MUTED||VOL===0);
   $("fspd").innerHTML=iconSVG("spd")+(SPDS[SPDI]!==1?'<span class="kbadge">'+SPDS[SPDI]+"x</span>":"");
@@ -792,7 +800,12 @@ async function translateFor(id){
   var sl=detectScript(srcLines.join(""));
   toast("Translating to English…");
   var tr=await translateLines(srcLines,sl);
-  if(!tr.some(function(x){return x;})){toast("Translation service unreachable");return null;}
+  if(!tr.some(function(x){return x;})){
+    LYRCACHE[id].trFail=1;
+    if(CUR===id&&QVIEW==="lyr")renderLyrics();
+    toast("Translation engines unreachable — check connection");
+    return null;
+  }
   c.tr=tr;c.trSrc=sl||"auto";c.trMode=c.trMode||"both";
   DB.sput("lyrics",Object.assign({id:id},c),id);
   if(CUR===id&&QVIEW==="lyr")renderLyrics();
@@ -811,6 +824,7 @@ function trBar(c){
     h+='<button class="chip" type="button" id="trgo">'+iconSVG("rep")+"RE-TRANSLATE</button>";
   }else{
     h+='<button class="chip on" type="button" id="trgo">'+iconSVG("lyr")+"TRANSLATE → ENGLISH</button>";
+    if(c.trFail)h+='<button class="chip" type="button" id="trcopy">'+iconSVG("clip")+"COPY SOURCE TEXT</button>";
   }
   return h+"</div>";
 }
@@ -1626,6 +1640,16 @@ $("lyrbox").addEventListener("click",function(e){
   }
   var tg=e.target.closest?e.target.closest("#trgo"):null;
   if(tg&&CUR){translateFor(CUR);return;}
+  var tc=e.target.closest?e.target.closest("#trcopy"):null;
+  if(tc&&CUR){
+    var c3=LYRCACHE[CUR];
+    var src3=c3?(c3.lrc||c3.txt||"").replace(/\[[^\]]*\]/g,""):"";
+    try{
+      if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(src3).then(function(){toast("Source copied — paste in any translator");},function(){toast("Copy blocked here");});return;}
+    }catch(e4){}
+    toast("Clipboard unavailable");
+    return;
+  }
   var tm=e.target.closest?e.target.closest("[data-tm]"):null;
   if(tm&&CUR){
     var cc2=LYRCACHE[CUR];
