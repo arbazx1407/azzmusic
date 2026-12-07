@@ -1,4 +1,4 @@
-/* Azz Music v3 — scan fallbacks + regressions — jsdom smoke */
+/* Azz Music v4 — UI wave: stats/stickers/glow/marquee + regressions */
 const fs = require('fs');
 const { JSDOM, VirtualConsole } = require('jsdom');
 const html = fs.readFileSync('/home/user/Azz_Music/index.html', 'utf8');
@@ -137,9 +137,39 @@ setTimeout(async () => {
   q('#dmbtn').dispatchEvent(new w.MouseEvent('click', { bubbles: true }));
   ok(!doc.body.classList.contains('dark'), 'dark mode off');
 
+  /* G2 · v4 UI wave */
+  ok(/@keyframes marq/.test(html) && /\.mt\.mq\{/.test(html), 'marquee title css');
+  ok(/\.cbrow\{/.test(html) && /\.cb\.hatch/.test(html), 'capsule bar css ported');
+  ok(/\.stick\.fold\{/.test(html) && /\.stick\.burst\{/.test(html), 'sticker css ported');
+  ok(/prefers-reduced-motion/.test(html), 'reduced-motion respected');
+  ok(/--p,0/.test(html), 'brutal slider fill var');
+  for (let i = 0; i < 30; i++) w.AZZM.logSec(5);
+  w.AZZM.logPlay();
+  const tk = Object.keys(w.AZZM.stats().days)[0];
+  ok(w.AZZM.stats().days[tk].sec === 150, 'listen seconds logged');
+  ok(w.AZZM.stats().days[tk].n === 1, 'play counted');
+  w.AZZM.logSec(9);
+  ok(w.AZZM.stats().days[tk].sec === 150, 'seek jumps (>5s) not counted as listen');
+  ok(q('#statcard').hidden === false, 'stats card visible with data');
+  ok(qa('#cbrow .cb').length === 7, 'seven day capsules');
+  ok(qa('#cbrow .cb.hatch').length === 1, 'today hatched');
+  ok(q('#cbrow .cbavg'), 'dashed average line');
+  ok(/m$/.test(q('#tottile').textContent), 'total tile mono: ' + q('#tottile').textContent);
+  ok(q('#todaystat').textContent.includes('1 PLAY'), 'today plays chip');
+  ok(q('#stickburst').textContent.includes('PLAY'), 'starburst sticker live count');
+  ok(q('#foldtxt').textContent.length > 0, 'folded note sticker filled');
+  ok(q('#stickburst svg polygon'), 'burst polygon rendered');
+  const longBuf = id3buf('A Very Extremely Long Song Title For Marquee', 'The Longest Artist Name Band');
+  const lb = longBuf.buffer.slice(longBuf.byteOffset, longBuf.byteOffset + longBuf.byteLength);
+  await w.AZZM.ingest([new w.File([lb], 'long.mp3', { type: 'audio/mpeg' })], false);
+  const idL = w.AZZM.lib().find(t => t.title.includes('Marquee')).id;
+  w.AZZM.play(idL);
+  ok(q('#mmid .mt').classList.contains('mq'), 'long title gets marquee class');
+  ok(typeof doc.documentElement.style.getPropertyValue('--artc') === 'string', 'art glow var guarded');
+
   /* G · assets */
   const sw = fs.readFileSync('/home/user/Azz_Music/sw.js', 'utf8');
-  ok(/azzmusic-v3/.test(sw), 'sw cache azzmusic-v3');
+  ok(/azzmusic-v4/.test(sw), 'sw cache azzmusic-v4');
   ['icon-32.png', 'icon-192.png', 'icon-512.png', 'icon-maskable-512.png'].forEach(f =>
     ok(fs.existsSync('/home/user/Azz_Music/' + f), 'icon: ' + f));
 
