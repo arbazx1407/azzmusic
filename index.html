@@ -714,12 +714,15 @@ function renderLyrics(){
   if(c===undefined){box.innerHTML='<div class="lyrstate">'+iconSVG("lyr")+'Fetching lyrics…</div>';return;}
   var lines=c.lines!==undefined?c.lines:(c.lines=parseLRC(c.lrc||""));
   if(lines.length){
-    var mode=(c.tr&&c.tr.length)?(c.trMode||"both"):"orig";
+    var mode=normMode(c);
     box.innerHTML='<span class="lyrchip">'+iconSVG("clock")+'SYNCED'+(c.src?" · "+esc(c.src):"")+' — TAP A LINE TO JUMP</span>'+
       '<div class="lyrsync" id="lyrsync">'+lines.map(function(l,i){
         var tr=c.tr&&c.tr[i]?c.tr[i]:"";
-        var main=mode==="eng"&&tr?tr:l.x;
-        var sub=mode==="both"&&tr?tr:(mode==="eng"&&tr?l.x:"");
+        var rm=c.rom&&c.rom[i]?c.rom[i]:"";
+        var main=l.x,sub="";
+        if(mode==="roman"&&rm){main=rm;sub=l.x;}
+        else if(mode==="both"&&rm){sub=rm;}
+        else if(mode==="meaning"&&tr){main=tr;sub=l.x;}
         return '<button class="lyrline" type="button" data-lt="'+l.t.toFixed(2)+'">'+esc(main)+
           (sub?'<span class="lyren">'+esc(sub)+"</span>":"")+"</button>";
       }).join("")+"</div>";
@@ -728,18 +731,58 @@ function renderLyrics(){
     return;
   }
   if(c.txt){
-    var mode2=(c.tr&&c.tr.length)?(c.trMode||"both"):"orig";
+    var mode2=normMode(c);
+    var romTxt=(c.rom&&c.rom.length)?c.rom.join("\n"):"";
     var enTxt=(c.tr&&c.tr.length)?c.tr.join("\n"):"";
+    var second=mode2==="roman"?romTxt:(mode2==="meaning"?enTxt:(mode2==="both"?romTxt:""));
     box.innerHTML=lyrTools()+trBar(c)+contribBar()+
       '<span class="lyrchip">'+iconSVG("lyr")+'TEXT'+(c.src?" · "+esc(c.src):"")+'</span><div class="lyrcard">'+
-      (mode2!=="eng"?'<pre class="lyrpre">'+esc(c.txt)+"</pre>":"")+
-      (mode2!=="orig"&&enTxt?'<pre class="lyrpre en">'+esc(enTxt)+"</pre>":"")+"</div>";
+      (mode2!=="roman"&&mode2!=="meaning"?'<pre class="lyrpre">'+esc(c.txt)+"</pre>":'<pre class="lyrpre">'+esc(mode2==="meaning"?enTxt:romTxt)+"</pre>")+
+      (mode2==="both"&&second?'<pre class="lyrpre en">'+esc(c.txt)+"</pre>":"")+"</div>";
     return;
   }
   box.innerHTML=lyrTools()+contribBar()+'<div class="lyrstate">'+iconSVG("lyr")+'Auto-search found nothing — edit or search below.</div>'+
     '<div class="lyrsearch"><input id="lyrq" type="search" placeholder="Search lyrics manually…" value="'+esc(r.title+" "+(r.artist||""))+'">'+
     '<button class="btn pri" id="lyrgo" type="button">'+iconSVG("search")+"Find</button></div>"+
     '<div id="lyrres" class="lyrres"></div>';
+}
+var TRTAB={};
+function mkTable(sc){
+  if(TRTAB[sc])return TRTAB[sc];
+  var B={ta:0x0B80,te:0x0C00,kn:0x0C80,ml:0x0D00,hi:0x0900,bn:0x0980,pa:0x0A00}[sc];
+var TRC={"te":{"3093":"k","3094":"kh","3095":"g","3096":"gh","3097":"ng","3098":"ch","3099":"chh","3100":"j","3101":"jh","3102":"ny","3103":"t","3104":"th","3105":"d","3106":"dh","3107":"n","3108":"t","3109":"th","3110":"d","3111":"dh","3112":"n","3114":"p","3115":"ph","3116":"b","3117":"bh","3118":"m","3119":"y","3120":"r","3121":"r","3122":"l","3123":"l","3125":"v","3126":"sh","3127":"sh","3128":"s","3129":"h"},"kn":{"3221":"k","3222":"kh","3223":"g","3224":"gh","3225":"ng","3226":"ch","3227":"chh","3228":"j","3229":"jh","3230":"ny","3231":"t","3232":"th","3233":"d","3234":"dh","3235":"n","3236":"t","3237":"th","3238":"d","3239":"dh","3240":"n","3241":"p","3242":"ph","3243":"b","3244":"bh","3245":"m","3246":"y","3247":"r","3248":"r","3249":"l","3250":"l","3251":"v","3253":"sh","3254":"sh","3255":"s","3256":"h"},"ml":{"3349":"k","3350":"kh","3351":"g","3352":"gh","3353":"ng","3354":"ch","3355":"chh","3356":"j","3357":"jh","3358":"ny","3359":"t","3360":"th","3361":"d","3362":"dh","3363":"n","3364":"t","3365":"th","3366":"d","3367":"dh","3368":"n","3370":"p","3371":"ph","3372":"b","3373":"bh","3374":"m","3375":"y","3376":"r","3377":"r","3378":"l","3379":"l","3380":"v","3381":"sh","3382":"sh","3383":"s","3384":"h"},"hi":{"2325":"k","2326":"kh","2327":"g","2328":"gh","2329":"ng","2330":"ch","2331":"chh","2332":"j","2333":"jh","2334":"ny","2335":"t","2336":"th","2337":"d","2338":"dh","2339":"n","2340":"t","2341":"th","2342":"d","2343":"dh","2344":"n","2346":"p","2347":"ph","2348":"b","2349":"bh","2350":"m","2351":"y","2352":"r","2354":"l","2357":"v","2358":"sh","2359":"sh","2360":"s","2361":"h"},"bn":{"2453":"k","2454":"kh","2455":"g","2456":"gh","2457":"ng","2458":"ch","2459":"chh","2460":"j","2461":"jh","2462":"ny","2463":"t","2464":"th","2465":"d","2466":"dh","2467":"n","2468":"t","2469":"th","2470":"d","2471":"dh","2472":"n","2474":"p","2475":"ph","2476":"b","2477":"bh","2478":"m","2479":"y","2480":"r","2482":"l","2486":"sh","2487":"sh","2488":"s","2489":"h"},"pa":{"2581":"k","2582":"kh","2583":"g","2584":"gh","2585":"ng","2586":"ch","2588":"j","2589":"jh","2590":"ny","2591":"t","2592":"th","2593":"d","2594":"dh","2595":"n","2596":"t","2597":"th","2598":"d","2599":"dh","2600":"n","2602":"p","2603":"ph","2604":"b","2605":"bh","2606":"m","2607":"y","2608":"r","2610":"l","2613":"v","2614":"sh","2616":"s","2617":"h"},"ta":{"2965":"k","2969":"ng","2970":"ch","2974":"ny","2975":"t","2979":"n","2980":"th","2984":"n","2985":"n","2986":"p","2990":"m","2991":"y","2992":"r","2993":"r","2994":"l","2995":"l","2996":"zh","2997":"v","2998":"sh","2999":"sh","3000":"s","3001":"h"}};
+  var V={},M={};
+  var C=TRC[sc]||{};
+  var Cn={};Object.keys(C).forEach(function(k){Cn[+k]=C[k];});C=Cn;
+  var vo=[[0x04,"a"],[0x05,"aa"],[0x06,"i"],[0x07,"ii"],[0x08,"u"],[0x09,"uu"],[0x0A,"ri"],[0x0E,"e"],[0x0F,"ee"],[0x10,"ai"],[0x12,"o"],[0x13,"oo"],[0x14,"au"]];
+  if(sc==="ta")vo=[[0x05,"a"],[0x06,"aa"],[0x07,"i"],[0x08,"ii"],[0x09,"u"],[0x0A,"uu"],[0x0E,"e"],[0x0F,"ee"],[0x10,"ai"],[0x12,"o"],[0x13,"oo"],[0x14,"au"]];
+  if(sc==="pa")vo=[[0x05,"a"],[0x06,"aa"],[0x07,"i"],[0x08,"ii"],[0x09,"u"],[0x0A,"uu"],[0x0F,"ee"],[0x10,"ai"],[0x13,"oo"],[0x14,"au"]];
+  vo.forEach(function(p2){V[B+p2[0]]=p2[1];});
+  var mo=[[0x3E,"aa"],[0x3F,"i"],[0x40,"ii"],[0x41,"u"],[0x42,"uu"],[0x43,"ri"],[0x46,"e"],[0x47,"ee"],[0x48,"ai"],[0x4A,"o"],[0x4B,"oo"],[0x4C,"au"]];
+  if(sc==="ta")mo=[[0x3E,"aa"],[0x3F,"i"],[0x40,"ii"],[0x41,"u"],[0x42,"uu"],[0x46,"e"],[0x47,"ee"],[0x48,"ai"],[0x4A,"o"],[0x4B,"oo"],[0x4C,"au"]];
+  if(sc==="pa")mo=[[0x3E,"aa"],[0x3F,"i"],[0x40,"ii"],[0x41,"u"],[0x42,"uu"],[0x47,"ee"],[0x48,"ai"],[0x4B,"oo"],[0x4C,"au"]];
+  mo.forEach(function(p2){M[B+p2[0]]=p2[1];});
+  V[B+0x02]=sc==="bn"?"ng":"n";V[B+0x03]="h";
+  if(sc==="pa")V[B+0x70]="n";
+  TRTAB[sc]={V:V,C:C,M:M,vir:B+0x4D,d0:B+0x66};
+  return TRTAB[sc];
+}
+function translit(str,sc){
+  var T=mkTable(sc),out="",i=0;
+  while(i<str.length){
+    var cp=str.codePointAt(i),wide=cp>0xFFFF?2:1;
+    if(T.V[cp]!==undefined){out+=T.V[cp];i+=wide;continue;}
+    if(T.C[cp]!==undefined){
+      var nx=str.codePointAt(i+wide);
+      if(T.M[nx]!==undefined){out+=T.C[cp]+T.M[nx];i+=wide+(nx>0xFFFF?2:1);continue;}
+      if(nx===T.vir){out+=T.C[cp];i+=wide+1;continue;}
+      out+=T.C[cp]+"a";i+=wide;continue;
+    }
+    if(cp===T.vir){i+=wide;continue;}
+    if(cp>=T.d0&&cp<=T.d0+9){out+=String(cp-T.d0);i+=wide;continue;}
+    out+=str[i];i+=1;
+  }
+  return out.replace(/ +/g," ").trim();
 }
 function detectScript(str){
   if(/[\u0B80-\u0BFF]/.test(str))return "ta";
@@ -812,18 +855,50 @@ async function translateFor(id){
   toast("English lyrics ready");
   return tr;
 }
+function romanizeFor(id){
+  var r=byId(id);if(!r)return null;
+  var c=LYRCACHE[id];
+  if(typeof c==="string")c=LYRCACHE[id]={txt:c,lrc:""};
+  if(!c)return null;
+  var lines=c.lines!==undefined?c.lines:(c.lines=parseLRC(c.lrc||""));
+  var srcLines=lines.length?lines.map(function(l){return l.x;}):(c.txt||"").split("\n").filter(function(x){return x.trim();});
+  if(!srcLines.length)return null;
+  var sl=detectScript(srcLines.join(""));
+  if(!sl)return null;
+  c.rom=srcLines.map(function(ln){return translit(ln,sl);});
+  c.romSrc=sl;
+  c.romMode=c.romMode||"both";
+  DB.sput("lyrics",Object.assign({id:id},c),id);
+  if(CUR===id&&QVIEW==="lyr")renderLyrics();
+  toast("Roman lyrics ready — padh lo!");
+  return c.rom;
+}
+function normMode(c){
+  var hasRom=c.rom&&c.rom.length,hasTr=c.tr&&c.tr.length;
+  var m=c.romMode||(hasRom?"both":hasTr?"meaning":"orig");
+  if(m==="roman"&&!hasRom)m="orig";
+  if(m==="both"&&!hasRom)m=hasTr?"meaning":"orig";
+  if(m==="meaning"&&!hasTr)m=hasRom?"both":"orig";
+  return m;
+}
 function trBar(c){
   var srcLines=(c.lines&&c.lines.length)?c.lines.map(function(l){return l.x;}):(c.txt||"").split("\n");
   var sl=detectScript(srcLines.join(""));
-  if(!sl&&!c.tr)return "";
+  var hasRom=c.rom&&c.rom.length,hasTr=c.tr&&c.tr.length;
+  if(!sl&&!hasRom&&!hasTr)return "";
   var h='<div class="trbar">';
-  if(c.tr&&c.tr.length){
-    ["orig","eng","both"].forEach(function(m){
-      h+='<button class="chip'+((c.trMode||"both")===m?" on":"")+'" type="button" data-tm="'+m+'">'+m.toUpperCase()+"</button>";
-    });
-    h+='<button class="chip" type="button" id="trgo">'+iconSVG("rep")+"RE-TRANSLATE</button>";
+  if(hasRom||hasTr){
+    var m=normMode(c);
+    h+='<button class="chip'+(m==="orig"?" on":"")+'" type="button" data-tm="orig">ORIG</button>';
+    if(hasRom)h+='<button class="chip'+(m==="roman"?" on":"")+'" type="button" data-tm="roman">ROMAN</button>';
+    if(hasRom)h+='<button class="chip'+(m==="both"?" on":"")+'" type="button" data-tm="both">BOTH</button>';
+    if(hasTr)h+='<button class="chip'+(m==="meaning"?" on":"")+'" type="button" data-tm="meaning">MEANING</button>';
+    if(!hasRom)h+='<button class="chip" type="button" id="romgo">'+iconSVG("edit")+"ROMANIZE</button>";
+    h+='<button class="chip" type="button" id="trgo">'+iconSVG("lyr")+(hasTr?"RE-TRANSLATE":"MEANING")+"</button>";
+    if(c.trFail&&!hasTr)h+='<button class="chip" type="button" id="trcopy">'+iconSVG("clip")+"COPY SOURCE TEXT</button>";
   }else{
-    h+='<button class="chip on" type="button" id="trgo">'+iconSVG("lyr")+"TRANSLATE → ENGLISH</button>";
+    h+='<button class="chip on" type="button" id="romgo">'+iconSVG("edit")+"WRITE IN ENGLISH LETTERS</button>";
+    h+='<button class="chip" type="button" id="trgo">'+iconSVG("lyr")+"MEANING</button>";
     if(c.trFail)h+='<button class="chip" type="button" id="trcopy">'+iconSVG("clip")+"COPY SOURCE TEXT</button>";
   }
   return h+"</div>";
@@ -1094,7 +1169,7 @@ async function applyLyrics(id,obj){
   var r=byId(id);if(!r||!obj)return;
   var val={txt:(obj.plainLyrics||"").trim(),lrc:(obj.syncedLyrics||"").trim(),src:"MANUAL PICK"};
   LYRCACHE[id]=val;
-  delete LYRCACHE[id].tr;
+  delete LYRCACHE[id].tr;delete LYRCACHE[id].rom;
   DB.sput("lyrics",Object.assign({id:id},val),id);
   pushContrib(r,val);
   if(CUR===id&&QVIEW==="lyr")renderLyrics();
@@ -1653,9 +1728,11 @@ $("lyrbox").addEventListener("click",function(e){
   var tm=e.target.closest?e.target.closest("[data-tm]"):null;
   if(tm&&CUR){
     var cc2=LYRCACHE[CUR];
-    if(cc2&&cc2.tr){cc2.trMode=tm.getAttribute("data-tm");DB.sput("lyrics",Object.assign({id:CUR},cc2),CUR);renderLyrics();}
+    if(cc2){cc2.romMode=tm.getAttribute("data-tm");cc2.trMode=tm.getAttribute("data-tm")==="meaning"?"eng":cc2.trMode;DB.sput("lyrics",Object.assign({id:CUR},cc2),CUR);renderLyrics();}
     return;
   }
+  var rg=e.target.closest?e.target.closest("#romgo"):null;
+  if(rg&&CUR){romanizeFor(CUR);return;}
   var cc=e.target.closest?e.target.closest("#contribchip"):null;
   if(cc){copyContribs();return;}
   var ed=e.target.closest?e.target.closest("#lyredit"):null;
@@ -1692,7 +1769,7 @@ $("lyrbox").addEventListener("click",function(e){
     var txt3=val3.replace(/\[[^\]]*\]/g,"").replace(/\n{3,}/g,"\n\n").trim();
     var v3={txt:txt3,lrc:lrc3,src:"USER EDIT"};
     LYRCACHE[CUR]=v3;
-    delete LYRCACHE[CUR].tr;
+    delete LYRCACHE[CUR].tr;delete LYRCACHE[CUR].rom;
     DB.sput("lyrics",Object.assign({id:CUR},v3),CUR);
     pushContrib(rr,v3);
     LYREDIT=false;
@@ -1802,6 +1879,7 @@ window.AZZM={parse:parseTags,ingest:ingestFiles,lyricsFor:lyricsFor,artFor:artFo
   fav:toggleFav,chip:function(v){CHIPP=v;renderList();},eqSet:eqSet,eqGains:function(){return EQG;},
   lyricSearch:lyricSearch,applyLyrics:applyLyrics,searchLyrics:searchLyrics,
   contribs:contribs,azzDB:azzDB,detectScript:detectScript,translateFor:translateFor,
+  translit:translit,romanizeFor:romanizeFor,
   lib:function(){return LIB;},q:function(){return Q;},cur:function(){return CUR;},
   play:function(id){startCtx(id,filteredIds());},toggle:toggle,next:function(){next(false);},prev:prev,
   rep:function(){return REP;},shuf:function(){return SHUF;},dbmode:function(){return DB.mode;},

@@ -1,4 +1,4 @@
-/* Azz Music v10 — icon/layout/translate-fail fixes + regressions */
+/* Azz Music v11 — offline transliteration (read in english letters) + regressions */
 const fs = require('fs');
 const { JSDOM, VirtualConsole } = require('jsdom');
 const html = fs.readFileSync('/home/user/Azz_Music/index.html', 'utf8');
@@ -270,7 +270,7 @@ setTimeout(async () => {
   await w.AZZM.applyLyrics(idT, { syncedLyrics: '[00:01.00] வணக்கம் உலகம்\n[00:04.00] இரண்டாம் வரி\n[00:08.00] மூன்றாம் வரி', plainLyrics: 'வணக்கம் உலகம்\nஇரண்டாம் வரி\nமூன்றாம் வரி' });
   w.AZZM.play(idT);
   q('#qseg [data-qv="lyr"]').dispatchEvent(new w.MouseEvent('click', { bubbles: true }));
-  ok(!!q('#trgo') && q('#trgo').textContent.includes('TRANSLATE'), 'TRANSLATE chip appears for Tamil lyrics');
+  ok(!!q('#trgo') && /MEANING|TRANSLATE/.test(q('#trgo').textContent), 'meaning chip appears for Tamil lyrics');
   let gtxCalls = 0;
   w.fetch = async (u) => {
     const U = String(u);
@@ -280,14 +280,33 @@ setTimeout(async () => {
   q('#trgo').dispatchEvent(new w.MouseEvent('click', { bubbles: true }));
   await new Promise(r2 => setTimeout(r2, 80));
   ok(gtxCalls === 1, 'google translate endpoint used');
-  ok(qa('#lyrbox .lyren').length === 3, 'english sublines rendered under each line');
-  ok(qa('#lyrbox .lyren')[0].textContent === 'EN ONE', 'line-aligned translation');
-  ok(qa('#lyrbox [data-tm]').length === 3, 'ORIG/ENG/BOTH mode chips');
-  q('#lyrbox [data-tm="eng"]').dispatchEvent(new w.MouseEvent('click', { bubbles: true }));
-  ok(qa('#lyrbox .lyrline')[0].textContent.startsWith('EN ONE'), 'ENG mode swaps main text');
-  ok(qa('#lyrbox .lyren')[0].textContent.includes('வணக்கம்'), 'ENG mode keeps original as subline');
+  ok(qa('#lyrbox .lyren').length === 3, 'sublines rendered under each line');
+  ok(qa('#lyrbox .lyrline')[0].textContent.startsWith('EN ONE') || qa('#lyrbox .lyren')[0].textContent === 'EN ONE', 'line-aligned translation present');
+  ok(qa('#lyrbox [data-tm="meaning"]').length === 1, 'MEANING mode chip when only translation exists');
+  q('#lyrbox [data-tm="meaning"]').dispatchEvent(new w.MouseEvent('click', { bubbles: true }));
+  ok(qa('#lyrbox .lyrline')[0].textContent.startsWith('EN ONE'), 'MEANING mode swaps main text');
+  ok(qa('#lyrbox .lyren')[0].textContent.includes('வணக்கம்'), 'MEANING mode keeps original as subline');
+  q('#lyrbox [data-tm="orig"]').dispatchEvent(new w.MouseEvent('click', { bubbles: true }));
+  ok(qa('#lyrbox .lyrline')[0].textContent.includes('வணக்கம்'), 'ORIG mode restores original main');
+
+  /* I2 · transliteration wave */
+  ok(w.AZZM.translit('வணக்கம்', 'ta') === 'vanakkam', 'tamil transliteration vanakkam');
+  ok(w.AZZM.translit('உலகம்', 'ta') === 'ulakam', 'tamil ulakam');
+  ok(w.AZZM.translit('తెలుగు', 'te') === 'telugu', 'telugu transliteration');
+  ok(w.AZZM.translit('नमस्ते', 'hi') === 'namastee', 'devanagari transliteration');
+  w.AZZM.play(idT);
+  q('#qseg [data-qv="lyr"]').dispatchEvent(new w.MouseEvent('click', { bubbles: true }));
+  ok(!!q('#romgo'), 'romanize chip primary for indic lyrics');
+  q('#romgo').dispatchEvent(new w.MouseEvent('click', { bubbles: true }));
+  await new Promise(r2 => setTimeout(r2, 40));
   q('#lyrbox [data-tm="both"]').dispatchEvent(new w.MouseEvent('click', { bubbles: true }));
-  ok(qa('#lyrbox .lyrline')[0].textContent.includes('வணக்கம்'), 'BOTH mode restores original main');
+  ok(qa('#lyrbox .lyren').length === 3, 'roman sublines under original lines');
+  ok(qa('#lyrbox .lyren')[0].textContent === 'vanakkam ulakam', 'line 1 romanized offline');
+  ok(qa('#lyrbox .lyren')[1].textContent === 'irantaam vari', 'line 2 romanized offline');
+  ok(qa('#lyrbox [data-tm="roman"]').length === 1, 'ROMAN mode chip present');
+  q('#lyrbox [data-tm="roman"]').dispatchEvent(new w.MouseEvent('click', { bubbles: true }));
+  ok(qa('#lyrbox .lyrline')[0].textContent.startsWith('vanakkam'), 'ROMAN mode main text readable');
+  ok(!!q('#trgo') && /MEANING|RE-TRANSLATE/.test(q('#trgo').textContent), 'translation demoted to MEANING chip');
 
   /* I · v10 fixes */
   ok(!!q('#fshuf svg'), 'shuffle button has icon');
@@ -305,7 +324,7 @@ setTimeout(async () => {
 
   /* G · assets */
   const sw = fs.readFileSync('/home/user/Azz_Music/sw.js', 'utf8');
-  ok(/azzmusic-v10/.test(sw), 'sw cache azzmusic-v10');
+  ok(/azzmusic-v11/.test(sw), 'sw cache azzmusic-v11');
   ['icon-32.png', 'icon-192.png', 'icon-512.png', 'icon-maskable-512.png'].forEach(f =>
     ok(fs.existsSync('/home/user/Azz_Music/' + f), 'icon: ' + f));
 
