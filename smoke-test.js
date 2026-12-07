@@ -1,4 +1,4 @@
-/* Azz Music v8 — lyrics editor: edit/stamp/save/reset + regressions */
+/* Azz Music v9 — Tamil->English translation + regressions */
 const fs = require('fs');
 const { JSDOM, VirtualConsole } = require('jsdom');
 const html = fs.readFileSync('/home/user/Azz_Music/index.html', 'utf8');
@@ -260,9 +260,38 @@ setTimeout(async () => {
   ok(q('#mmid .mt').classList.contains('mq'), 'long title gets marquee class');
   ok(typeof doc.documentElement.style.getPropertyValue('--artc') === 'string', 'art glow var guarded');
 
+  /* H · translation wave */
+  ok(w.AZZM.detectScript('வணக்கம் உலகம்') === 'ta', 'Tamil script detected');
+  ok(w.AZZM.detectScript('hello world') === '', 'latin script = no translate bar');
+  const taBuf = id3buf('Vaa Vaathi', 'Santhosh Narayanan');
+  const tb = taBuf.buffer.slice(taBuf.byteOffset, taBuf.byteOffset + taBuf.byteLength);
+  await w.AZZM.ingest([new w.File([tb], 'vaa.mp3', { type: 'audio/mpeg' })], false);
+  const idT = w.AZZM.lib().find(t => t.title === 'Vaa Vaathi').id;
+  await w.AZZM.applyLyrics(idT, { syncedLyrics: '[00:01.00] வணக்கம் உலகம்\n[00:04.00] இரண்டாம் வரி\n[00:08.00] மூன்றாம் வரி', plainLyrics: 'வணக்கம் உலகம்\nஇரண்டாம் வரி\nமூன்றாம் வரி' });
+  w.AZZM.play(idT);
+  q('#qseg [data-qv="lyr"]').dispatchEvent(new w.MouseEvent('click', { bubbles: true }));
+  ok(!!q('#trgo') && q('#trgo').textContent.includes('TRANSLATE'), 'TRANSLATE chip appears for Tamil lyrics');
+  let gtxCalls = 0;
+  w.fetch = async (u) => {
+    const U = String(u);
+    if (U.includes('translate.googleapis.com')) { gtxCalls++; return { ok: true, json: async () => [[["EN ONE\nEN TWO\nEN THREE"]]] }; }
+    return { ok: false };
+  };
+  q('#trgo').dispatchEvent(new w.MouseEvent('click', { bubbles: true }));
+  await new Promise(r2 => setTimeout(r2, 80));
+  ok(gtxCalls === 1, 'google translate endpoint used');
+  ok(qa('#lyrbox .lyren').length === 3, 'english sublines rendered under each line');
+  ok(qa('#lyrbox .lyren')[0].textContent === 'EN ONE', 'line-aligned translation');
+  ok(qa('#lyrbox [data-tm]').length === 3, 'ORIG/ENG/BOTH mode chips');
+  q('#lyrbox [data-tm="eng"]').dispatchEvent(new w.MouseEvent('click', { bubbles: true }));
+  ok(qa('#lyrbox .lyrline')[0].textContent.startsWith('EN ONE'), 'ENG mode swaps main text');
+  ok(qa('#lyrbox .lyren')[0].textContent.includes('வணக்கம்'), 'ENG mode keeps original as subline');
+  q('#lyrbox [data-tm="both"]').dispatchEvent(new w.MouseEvent('click', { bubbles: true }));
+  ok(qa('#lyrbox .lyrline')[0].textContent.includes('வணக்கம்'), 'BOTH mode restores original main');
+
   /* G · assets */
   const sw = fs.readFileSync('/home/user/Azz_Music/sw.js', 'utf8');
-  ok(/azzmusic-v8/.test(sw), 'sw cache azzmusic-v8');
+  ok(/azzmusic-v9/.test(sw), 'sw cache azzmusic-v9');
   ['icon-32.png', 'icon-192.png', 'icon-512.png', 'icon-maskable-512.png'].forEach(f =>
     ok(fs.existsSync('/home/user/Azz_Music/' + f), 'icon: ' + f));
 
