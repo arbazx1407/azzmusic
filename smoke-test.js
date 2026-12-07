@@ -1,4 +1,4 @@
-/* Azz Music v5 — real art + synced lyrics + feature completeness */
+/* Azz Music v6 — lyrics everywhere: search fallback + manual picker + live line */
 const fs = require('fs');
 const { JSDOM, VirtualConsole } = require('jsdom');
 const html = fs.readFileSync('/home/user/Azz_Music/index.html', 'utf8');
@@ -81,8 +81,13 @@ setTimeout(async () => {
   w.fetch = async (u) => {
     fetchCalls++;
     const U = String(u);
-    if (U.includes('lrclib.net')) return { ok: true, json: async () => ({ syncedLyrics: '[00:01.00] Verse one line\n[00:05.50] Chorus here\n[00:09.00] Outro line', plainLyrics: 'Verse one line\nChorus here\nOutro line' }) };
-    if (U.includes('lyrics.ovh')) return { ok: true, json: async () => ({ lyrics: 'fallback plain' }) };
+    if (U.includes('lrclib.net/api/get')) return { ok: false };
+    if (U.includes('lrclib.net/api/search')) {
+      const qq = decodeURIComponent(U.split('q=')[1] || '').toLowerCase();
+      if (qq.includes('night')) return { ok: true, json: async () => [{ trackName: 'Night Drive', artistName: 'Azz Band', duration: 200, syncedLyrics: '[00:01.00] Verse one line\n[00:05.50] Chorus here\n[00:09.00] Outro line', plainLyrics: 'Verse one line\nChorus here\nOutro line' }] };
+      return { ok: true, json: async () => [] };
+    }
+    if (U.includes('lyrics.ovh')) return { ok: false };
     if (U.includes('itunes.apple.com')) {
       if (U.includes('Third')) return { ok: true, json: async () => ({ results: [{ trackName: 'Third Track', artistName: 'Solo Artist', artworkUrl100: 'https://art.test/100x100bb.png' }] }) };
       return { ok: true, json: async () => ({ results: [{ trackName: 'Completely Wrong Tune', artistName: 'Other Person', artworkUrl100: 'https://art.test/100x100bb.png' }] }) };
@@ -95,6 +100,7 @@ setTimeout(async () => {
   const lyr = await w.AZZM.lyricsFor(id1);
   ok(lyr && lyr.txt && lyr.txt.includes('Verse one line'), 'lrclib plain lyrics stored');
   ok(lyr.lrc.includes('[00:05.50]'), 'lrclib synced lyrics stored');
+  ok(lyr.src === 'LRCLIB SEARCH', 'search fallback tagged as source when exact get misses');
   const c1 = fetchCalls;
   await w.AZZM.lyricsFor(id1);
   ok(fetchCalls === c1, 'second lyrics call served from cache');
@@ -119,6 +125,24 @@ setTimeout(async () => {
   ok(qa('#lyrbox .lyrline')[0].getAttribute('data-lt') === '1.00', 'line tap targets carry timestamps');
   qa('#lyrbox .lyrline')[2].dispatchEvent(new w.MouseEvent('click', { bubbles: true }));
   ok(q('#au').currentTime > 8, 'line tap seeks to timestamp');
+  q('#au').currentTime = 2;
+  q('#au').dispatchEvent(new w.Event('timeupdate'));
+  ok(q('#mma').textContent.includes('Verse one line'), 'mini dock shows live lyric line');
+  q('#au').currentTime = 0;
+  ok(!!q('#flyrchip'), 'LYRICS quick chip in full player');
+  /* manual picker when auto finds nothing */
+  w.AZZM.play(id2);
+  await w.AZZM.lyricsFor(id2);
+  q('#qseg [data-qv="lyr"]').dispatchEvent(new w.MouseEvent('click', { bubbles: true }));
+  ok(!!q('#lyrq'), 'manual search form shown when auto-search misses');
+  q('#lyrq').value = 'night drive';
+  q('#lyrgo').dispatchEvent(new w.MouseEvent('click', { bubbles: true }));
+  await new Promise(r2 => setTimeout(r2, 60));
+  ok(qa('#lyrres .qrow').length === 1, 'manual search lists results');
+  q('#lyrres [data-lp="0"]').dispatchEvent(new w.MouseEvent('click', { bubbles: true }));
+  await new Promise(r2 => setTimeout(r2, 40));
+  ok(qa('#lyrbox .lyrline').length === 3, 'picked result applied as synced lyrics');
+  ok(q('#lyrbox .lyrchip').textContent.includes('MANUAL'), 'manual pick tagged');
   q('#au').currentTime = 0;
   /* feature completeness */
   w.AZZM.setSleep(15);
@@ -206,7 +230,7 @@ setTimeout(async () => {
 
   /* G · assets */
   const sw = fs.readFileSync('/home/user/Azz_Music/sw.js', 'utf8');
-  ok(/azzmusic-v5/.test(sw), 'sw cache azzmusic-v5');
+  ok(/azzmusic-v6/.test(sw), 'sw cache azzmusic-v6');
   ['icon-32.png', 'icon-192.png', 'icon-512.png', 'icon-maskable-512.png'].forEach(f =>
     ok(fs.existsSync('/home/user/Azz_Music/' + f), 'icon: ' + f));
 

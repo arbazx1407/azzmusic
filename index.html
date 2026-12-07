@@ -205,6 +205,10 @@ main{padding:10px 0 150px;position:relative;z-index:2}
 .lyrstate{text-align:center;color:var(--mut);font-weight:700;font-size:13px;padding:22px 10px;
   border:var(--bw) dashed var(--line2);border-radius:var(--rad);background:color-mix(in srgb,var(--card) 60%,transparent)}
 .lyrstate .ic{width:18px;height:18px;color:var(--s1);vertical-align:-4px;margin-right:6px}
+.lyrsearch{display:flex;gap:8px;margin:10px 0}
+.lyrsearch input{flex:1;background:var(--card);border:var(--bw) solid var(--bdc);border-radius:999px;
+  padding:9px 14px;color:var(--ink);outline:none;min-width:0}
+.lyrres{display:flex;flex-direction:column;gap:7px}
 /* ---- v5: synced lyrics, eq, chips, badges ---- */
 .ctrls2{flex-wrap:wrap;gap:14px}
 .kbadge{position:absolute;bottom:3px;right:4px;font:900 7.5px var(--fm);line-height:1;color:var(--ink)}
@@ -364,6 +368,7 @@ body.playing .art{animation:breathe 5.6s ease-in-out infinite}
     </span>
     <h1 class="ftitle" id="ftitle">—</h1>
     <div class="fartist" id="fartist">—</div>
+    <div style="text-align:center;margin:-8px 0 14px"><button class="chip" id="flyrchip" type="button"></button></div>
     <div class="seek">
       <span id="tcur">0:00</span>
       <input id="seek" type="range" min="0" max="1000" value="0" step="1" aria-label="Seek">
@@ -590,7 +595,7 @@ function renderMini(){
   var r=byId(CUR);
   $("mini").hidden=!r;
   if(!r)return;
-  $("mmid").innerHTML='<span class="mt'+(r.title.length>24?" mq":"")+'">'+esc(r.title)+'</span><span class="ma">'+esc(r.artist||"Unknown artist")+"</span>";
+  $("mmid").innerHTML='<span class="mt'+(r.title.length>24?" mq":"")+'">'+esc(r.title)+'</span><span class="ma" id="mma">'+esc(r.artist||"Unknown artist")+"</span>";
   var th=$("mth"),ph=$("mthph");
   if(r._th){th.src=r._th;th.hidden=false;ph.style.display="none";}
   else{th.hidden=true;ph.style.display="grid";}
@@ -616,6 +621,8 @@ function renderFull(){
   $("ffav").innerHTML=iconSVG(r.fav?"heart":"hearto");
   $("ffav").classList.toggle("tog",!!r.fav);
   $("fshare").innerHTML=iconSVG("share");
+  $("flyrchip").innerHTML=iconSVG("lyr")+"LYRICS";
+  $("flyrchip").classList.toggle("on",QVIEW==="lyr");
   $("feq").classList.toggle("tog",!$("eqpanel").hidden);
   renderSleepBadge();
   renderQueue();renderLyrics();
@@ -655,20 +662,28 @@ function renderLyrics(){
   if(c===undefined){box.innerHTML='<div class="lyrstate">'+iconSVG("lyr")+'Fetching lyrics…</div>';return;}
   var lines=c.lines!==undefined?c.lines:(c.lines=parseLRC(c.lrc||""));
   if(lines.length){
-    box.innerHTML='<span class="lyrchip">'+iconSVG("clock")+'SYNCED — TAP A LINE TO JUMP</span>'+
+    box.innerHTML='<span class="lyrchip">'+iconSVG("clock")+'SYNCED'+(c.src?" · "+esc(c.src):"")+' — TAP A LINE TO JUMP</span>'+
       '<div class="lyrsync" id="lyrsync">'+lines.map(function(l,i){
         return '<button class="lyrline" type="button" data-lt="'+l.t.toFixed(2)+'">'+esc(l.x)+"</button>";
       }).join("")+"</div>";
     updateLyricPos(true);
     return;
   }
-  if(c.txt){box.innerHTML='<span class="lyrchip">'+iconSVG("lyr")+'TEXT</span><div class="lyrcard"><pre>'+esc(c.txt)+"</pre></div>";return;}
-  box.innerHTML='<div class="lyrstate">'+iconSVG("lyr")+'Lyrics not found for this track (offline or no match)</div>';
+  if(c.txt){box.innerHTML='<span class="lyrchip">'+iconSVG("lyr")+'TEXT'+(c.src?" · "+esc(c.src):"")+'</span><div class="lyrcard"><pre>'+esc(c.txt)+"</pre></div>";return;}
+  box.innerHTML='<div class="lyrstate">'+iconSVG("lyr")+'Auto-search found nothing for this track.</div>'+
+    '<div class="lyrsearch"><input id="lyrq" type="search" placeholder="Search lyrics manually…" value="'+esc(r.title+" "+(r.artist||""))+'">'+
+    '<button class="btn pri" id="lyrgo" type="button">'+iconSVG("search")+"Find</button></div>"+
+    '<div id="lyrres" class="lyrres"></div>';
 }
 function updateLyricPos(force){
+  var r0=byId(CUR);
+  var c0=r0?LYRCACHE[r0.id]:null;
+  var ln0=c0&&c0.lines&&c0.lines.length?c0.lines[lyricIdx(c0.lines,au.currentTime||0)]:null;
+  var ma=$("mma");
+  if(ma)ma.textContent=ln0?ln0.x:(r0?(r0.artist||"Unknown artist"):"");
   if(QVIEW!=="lyr")return;
-  var r=byId(CUR);if(!r)return;
-  var c=LYRCACHE[r.id];if(!c||typeof c==="string")return;
+  var r=r0;if(!r)return;
+  var c=c0;if(!c||typeof c==="string")return;
   var lines=c.lines;if(!lines||!lines.length)return;
   var i=lyricIdx(lines,au.currentTime||0);
   if(i===LYRIDX&&!force)return;
@@ -811,21 +826,25 @@ async function lyricsFor(id){
     if(CUR===id&&QVIEW==="lyr")renderLyrics();
     return LYRCACHE[id];
   }
-  var out={txt:"",lrc:""};
+  var out={txt:"",lrc:"",src:""};
   if(typeof fetch==="function"&&navigator.onLine!==false){
     try{
       var u="https://lrclib.net/api/get?artist_name="+encodeURIComponent(r.artist||"")+"&track_name="+encodeURIComponent(r.title);
       var res=await fetch(u);
       if(res&&res.ok){
         var j=await res.json();
-        if(j){out.lrc=typeof j.syncedLyrics==="string"?j.syncedLyrics:"";out.txt=typeof j.plainLyrics==="string"?j.plainLyrics:"";}
+        if(j){out.lrc=typeof j.syncedLyrics==="string"?j.syncedLyrics:"";out.txt=typeof j.plainLyrics==="string"?j.plainLyrics:"";if(out.lrc||out.txt)out.src="LRCLIB";}
       }
     }catch(e){}
+    if(!out.txt&&!out.lrc){
+      var hit=await searchLyrics((r.title||"")+" "+(r.artist||""),r);
+      if(hit){out.lrc=hit.syncedLyrics||"";out.txt=hit.plainLyrics||"";out.src="LRCLIB SEARCH";}
+    }
     if(!out.txt&&!out.lrc){
       try{
         var u2="https://api.lyrics.ovh/v1/"+encodeURIComponent(r.artist||"")+"/"+encodeURIComponent(r.title);
         var res2=await fetch(u2);
-        if(res2&&res2.ok){var j2=await res2.json();if(j2&&typeof j2.lyrics==="string")out.txt=j2.lyrics.replace(/\r/g,"").replace(/\n{3,}/g,"\n\n").trim();}
+        if(res2&&res2.ok){var j2=await res2.json();if(j2&&typeof j2.lyrics==="string"){out.txt=j2.lyrics.replace(/\r/g,"").replace(/\n{3,}/g,"\n\n").trim();if(out.txt)out.src="LYRICS.OVH";}}
       }catch(e){}
     }
   }
@@ -834,6 +853,45 @@ async function lyricsFor(id){
   DB.sput("lyrics",Object.assign({id:id},out),id);
   if(CUR===id&&QVIEW==="lyr")renderLyrics();
   return out;
+}
+async function searchLyrics(q,r){
+  if(typeof fetch!=="function"||navigator.onLine===false)return null;
+  try{
+    var res=await fetch("https://lrclib.net/api/search?q="+encodeURIComponent(q));
+    if(!res||!res.ok)return null;
+    var j=await res.json();
+    var list=Array.isArray(j)?j:[];
+    if(!list.length)return null;
+    var na=normS(r&&r.artist),nt=normS(r&&r.title),dur=r&&r.dur||0;
+    var best=null,bs=-1;
+    list.forEach(function(it){
+      var sc=0;
+      if(nt&&normS(it.trackName)===nt)sc+=4;
+      else if(nt&&normS(it.trackName).indexOf(nt)>=0)sc+=2;
+      if(na&&normS(it.artistName).indexOf(na.slice(0,8))>=0)sc+=3;
+      if(dur&&it.duration&&Math.abs(it.duration-dur)<=3)sc+=2;
+      if(sc>bs){bs=sc;best=it;}
+    });
+    return bs>0?best:list[0];
+  }catch(e){return null;}
+}
+async function lyricSearch(q){
+  if(typeof fetch!=="function"||navigator.onLine===false)return [];
+  try{
+    var res=await fetch("https://lrclib.net/api/search?q="+encodeURIComponent(q));
+    if(!res||!res.ok)return [];
+    var j=await res.json();
+    return Array.isArray(j)?j.slice(0,8):[];
+  }catch(e){return [];}
+}
+async function applyLyrics(id,obj){
+  var r=byId(id);if(!r||!obj)return;
+  var val={txt:(obj.plainLyrics||"").trim(),lrc:(obj.syncedLyrics||"").trim(),src:"MANUAL PICK"};
+  LYRCACHE[id]=val;
+  DB.sput("lyrics",Object.assign({id:id},val),id);
+  if(CUR===id&&QVIEW==="lyr")renderLyrics();
+  toast("Lyrics applied");
+  return val;
 }
 function parseLRC(str){
   if(!str)return [];
@@ -1295,6 +1353,12 @@ $("mplay").addEventListener("click",toggle);
 $("mnext").addEventListener("click",function(){next(false);});
 ["mmid","mth","mthph"].forEach(function(id){$(id).addEventListener("click",function(){$("full").classList.add("open");});});
 $("fdown").addEventListener("click",function(){$("full").classList.remove("open");});
+$("flyrchip").addEventListener("click",function(){
+  QVIEW="lyr";
+  Array.prototype.forEach.call($("qseg").children,function(c){c.classList.toggle("on",c.getAttribute("data-qv")==="lyr");});
+  renderQueue();renderLyrics();renderFull();
+  $("lyrbox").scrollIntoView&&$("lyrbox").scrollIntoView({block:"nearest"});
+});
 $("fplay").addEventListener("click",toggle);
 $("fnext").addEventListener("click",function(){next(false);});
 $("fprev").addEventListener("click",prev);
@@ -1348,10 +1412,31 @@ $("qseg").addEventListener("click",function(e){
   renderQueue();renderLyrics();
 });
 $("lyrbox").addEventListener("click",function(e){
-  var b=e.target.closest?e.target.closest("[data-lt]"):null;if(!b)return;
-  var t=parseFloat(b.getAttribute("data-lt"));
-  if(isFinite(t)){au.currentTime=t;lastT=t;doPlay();}
+  var b=e.target.closest?e.target.closest("[data-lt]"):null;
+  if(b){var t=parseFloat(b.getAttribute("data-lt"));if(isFinite(t)){au.currentTime=t;lastT=t;doPlay();}return;}
+  var g=e.target.closest?e.target.closest("#lyrgo"):null;
+  if(g){
+    var qq=($("lyrq")||{}).value||"";
+    if(!qq)return;
+    $("lyrres").innerHTML='<div class="lyrstate">'+iconSVG("search")+"Searching…</div>";
+    lyricSearch(qq).then(function(list){
+      $("lyrres").innerHTML=list.length?list.map(function(it,i){
+        return '<button class="qrow" type="button" data-lp="'+i+'"><span class="qn">'+(i+1)+"</span>"+
+          '<span style="min-width:0"><span class="qt">'+esc(it.trackName||"")+'</span><span class="qa">'+esc(it.artistName||"")+
+          (it.syncedLyrics?" · SYNCED":" · TEXT")+"</span></span>"+
+          '<span class="qn">'+fmt(it.duration||0)+"</span></button>";
+      }).join(""):'<div class="lyrstate">No results — try different spelling</div>';
+      LYRRES=list;
+    });
+    return;
+  }
+  var pk=e.target.closest?e.target.closest("[data-lp]"):null;
+  if(pk&&CUR){
+    var it=LYRRES[+pk.getAttribute("data-lp")];
+    if(it)applyLyrics(CUR,it);
+  }
 });
+var LYRRES=[];
 $("qlist").addEventListener("click",function(e){
   var b=e.target.closest?e.target.closest("[data-qi]"):null;if(!b)return;
   var i=parseInt(b.getAttribute("data-qi"),10);
@@ -1445,6 +1530,7 @@ window.AZZM={parse:parseTags,ingest:ingestFiles,lyricsFor:lyricsFor,artFor:artFo
   logPlay:logPlay,logSec:logSec,stats:function(){return STATS;},parseLRC:parseLRC,lyricIdx:lyricIdx,
   setSleep:setSleep,sleep:function(){return SLEEP;},speedCycle:speedCycle,rate:function(){return au.playbackRate;},
   fav:toggleFav,chip:function(v){CHIPP=v;renderList();},eqSet:eqSet,eqGains:function(){return EQG;},
+  lyricSearch:lyricSearch,applyLyrics:applyLyrics,searchLyrics:searchLyrics,
   lib:function(){return LIB;},q:function(){return Q;},cur:function(){return CUR;},
   play:function(id){startCtx(id,filteredIds());},toggle:toggle,next:function(){next(false);},prev:prev,
   rep:function(){return REP;},shuf:function(){return SHUF;},dbmode:function(){return DB.mode;},
