@@ -1,5 +1,5 @@
 /* Azz Music offline service worker */
-var C = "azzmusic-v7";
+var C = "azzmusic-v8";
 self.addEventListener("install", function (e) {
   e.waitUntil(caches.open(C).then(function (c) {
     return c.addAll(["./", "index.html", "manifest.webmanifest", "icon-192.png"]);

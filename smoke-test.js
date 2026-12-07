@@ -1,4 +1,4 @@
-/* Azz Music v7 — GitHub-hosted AZZ DB first + contribution loop */
+/* Azz Music v8 — lyrics editor: edit/stamp/save/reset + regressions */
 const fs = require('fs');
 const { JSDOM, VirtualConsole } = require('jsdom');
 const html = fs.readFileSync('/home/user/Azz_Music/index.html', 'utf8');
@@ -155,6 +155,27 @@ setTimeout(async () => {
   await new Promise(r2 => setTimeout(r2, 30));
   ok(w.AZZM.contribs()[0].s === 'thirdtrack-soloartist', 'contribution slug normalized');
   q('#au').currentTime = 0;
+  /* editor flow on id2 */
+  q('#lyredit').dispatchEvent(new w.MouseEvent('click', { bubbles: true }));
+  ok(!!q('#lyrta'), 'editor opens with textarea');
+  ok(q('#lyrta').value.includes('Verse one line'), 'editor prefilled with current lyrics');
+  q('#lyrta').value = '[00:01.00] My edited line\n[00:04.00] Second edited';
+  q('#lyrsave').dispatchEvent(new w.MouseEvent('click', { bubbles: true }));
+  await new Promise(r2 => setTimeout(r2, 40));
+  ok(qa('#lyrbox .lyrline').length === 2, 'saved edit renders as synced lines');
+  ok(qa('#lyrbox .lyrline')[0].textContent.includes('My edited line'), 'edited text shown');
+  ok(q('#lyrbox .lyrchip').textContent.includes('USER EDIT'), 'user edit tagged as source');
+  ok(w.AZZM.contribs().some(c => c.src === 'USER EDIT'), 'edit queued for Azz DB publishing');
+  w.AZZM.play(id1);
+  await new Promise(r2 => setTimeout(r2, 40));
+  q('#lyredit').dispatchEvent(new w.MouseEvent('click', { bubbles: true }));
+  const fc2 = fetchCalls;
+  q('#lyrstamp').dispatchEvent(new w.MouseEvent('click', { bubbles: true }));
+  ok(/\[\d\d:\d\d\.\d\d\]/.test(q('#lyrta').value), 'STAMP inserts current-time tag');
+  q('#lyrreset').dispatchEvent(new w.MouseEvent('click', { bubbles: true }));
+  await new Promise(r2 => setTimeout(r2, 80));
+  ok(fetchCalls > fc2, 'RESET refetches from sources');
+  ok(qa('#lyrbox .lyrline').length === 3, 'reset restores fetched lyrics');
   /* feature completeness */
   w.AZZM.setSleep(15);
   ok(w.AZZM.sleep() > Date.now(), 'sleep timer armed');
@@ -241,7 +262,7 @@ setTimeout(async () => {
 
   /* G · assets */
   const sw = fs.readFileSync('/home/user/Azz_Music/sw.js', 'utf8');
-  ok(/azzmusic-v7/.test(sw), 'sw cache azzmusic-v7');
+  ok(/azzmusic-v8/.test(sw), 'sw cache azzmusic-v8');
   ['icon-32.png', 'icon-192.png', 'icon-512.png', 'icon-maskable-512.png'].forEach(f =>
     ok(fs.existsSync('/home/user/Azz_Music/' + f), 'icon: ' + f));
 

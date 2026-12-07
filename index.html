@@ -209,6 +209,13 @@ main{padding:10px 0 150px;position:relative;z-index:2}
 .lyrsearch input{flex:1;background:var(--card);border:var(--bw) solid var(--bdc);border-radius:999px;
   padding:9px 14px;color:var(--ink);outline:none;min-width:0}
 .lyrres{display:flex;flex-direction:column;gap:7px}
+.lyrtools{display:flex;gap:7px;justify-content:center;margin:0 0 10px;flex-wrap:wrap}
+.lyrta{width:100%;min-height:38vh;resize:vertical;background:var(--card);border:var(--bw) solid var(--bdc);
+  border-radius:var(--rad2);padding:12px;font:600 13px/1.6 var(--fm);color:var(--ink);outline:none;box-shadow:var(--sh3)}
+.lyrta:focus{border-color:var(--line2)}
+.lyredbar{display:flex;gap:7px;flex-wrap:wrap;align-items:center;margin:0 0 10px}
+.lyredbar .btn{padding:7px 12px;font-size:12px}
+.lyrhint{color:var(--mut);font:700 10.5px/1.5 var(--f);margin-top:8px}
 /* ---- v5: synced lyrics, eq, chips, badges ---- */
 .ctrls2{flex-wrap:wrap;gap:14px}
 .kbadge{position:absolute;bottom:3px;right:4px;font:900 7.5px var(--fm);line-height:1;color:var(--ink)}
@@ -437,7 +444,9 @@ heart:'<path d="M12 20s-7.5-4.6-7.5-9.6A4.4 4.4 0 0 1 12 7.6a4.4 4.4 0 0 1 7.5 2
 hearto:'<path d="M12 20s-7.5-4.6-7.5-9.6A4.4 4.4 0 0 1 12 7.6a4.4 4.4 0 0 1 7.5 2.8C19.5 15.4 12 20 12 20Z"/>',
 share:'<circle cx="6" cy="12" r="2.6"/><circle cx="17.5" cy="5.5" r="2.6"/><circle cx="17.5" cy="18.5" r="2.6"/><path d="m8.4 10.7 6.8-4M8.4 13.3l6.8 4"/>',
 spd:'<circle cx="12" cy="13" r="7.5"/><path d="M12 13l3.2-3.2"/><path d="M9 3.5h6"/>',
-up:'<path d="M12 19.5v-10"/><path d="m7.5 13.5 4.5-4.5 4.5 4.5"/><path d="M5 4.5h14"/>'};
+up:'<path d="M12 19.5v-10"/><path d="m7.5 13.5 4.5-4.5 4.5 4.5"/><path d="M5 4.5h14"/>',
+edit:'<path d="M4 20h4L19.5 8.5a2.1 2.1 0 0 0-3-3L5 17Z"/><path d="m13.5 6.5 3 3"/>',
+clip:'<rect x="5" y="4.5" width="14" height="16.5" rx="2.5"/><path d="M9 4.5V3h6v1.5"/><path d="m9 13 2 2 4-4.5"/>'};
 function iconSVG(k){return '<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+(IC[k]||IC.music)+'</svg>';}
 /* ---------- pixel font ---------- */
 var PXF={
@@ -502,6 +511,10 @@ sget:function(st,key){return new Promise(function(res){
   try{var tx=DB.db.transaction(st,"readonly"),rq=tx.objectStore(st).get(key);
     rq.onsuccess=function(){res(rq.result);};rq.onerror=function(){res(undefined);};
   }catch(e){res(undefined);}
+});},
+sdel:function(st,key){return new Promise(function(res){
+  if(!DB.db){if(DB.mem[st])delete DB.mem[st][key];return res();}
+  try{var tx=DB.db.transaction(st,"readwrite");tx.objectStore(st).delete(key);tx.oncomplete=res;tx.onerror=res;tx.onabort=res;}catch(e){res();}
 });},
 sput:function(st,val,key){return new Promise(function(res){
   if(!DB.db){DB.mem[st]=DB.mem[st]||{};DB.mem[st][key]=val;return res();}
@@ -649,7 +662,15 @@ function renderQueue(){
   }
   $("qlist").innerHTML=html;
 }
-var LYRIDX=-2;
+var LYRIDX=-2,LYREDIT=false;
+function fmtTS(t){
+  t=Math.max(0,t||0);
+  var m=Math.floor(t/60),sec=Math.floor(t%60),cc=Math.floor((t%1)*100);
+  return (m<10?"0":"")+m+":"+(sec<10?"0":"")+sec+"."+(cc<10?"0":"")+cc;
+}
+function lyrTools(){
+  return '<div class="lyrtools"><button class="chip" id="lyredit" type="button">'+iconSVG("edit")+"EDIT LYRICS</button></div>";
+}
 function renderLyrics(){
   var box=$("lyrbox"),ql=$("qlist");
   var isL=QVIEW==="lyr";
@@ -658,6 +679,23 @@ function renderLyrics(){
   LYRIDX=-2;
   var r=byId(CUR);
   if(!r){box.innerHTML='<div class="lyrstate">Play something first</div>';return;}
+  if(LYREDIT){
+    var c0=LYRCACHE[r.id];
+    if(typeof c0==="string")c0=LYRCACHE[r.id]={txt:c0,lrc:""};
+    var start=c0?(c0.lrc||c0.txt||""):"";
+    box.innerHTML=contribBar()+
+      '<div class="lyredbar">'+
+      '<button class="btn" id="lyrstamp" type="button">'+iconSVG("clock")+"STAMP</button>"+
+      '<button class="btn" id="lyrreset" type="button">'+iconSVG("rep")+"RESET</button>"+
+      '<span style="flex:1"></span>'+
+      '<button class="btn" id="lyrcancel" type="button">CANCEL</button>'+
+      '<button class="btn pri" id="lyrsave" type="button">'+iconSVG("clip")+"SAVE</button></div>"+
+      '<textarea class="lyrta" id="lyrta" spellcheck="false" placeholder="Type or paste lyrics…&#10;[00:12.50] lines with timestamps become synced">'+esc(start)+"</textarea>"+
+      '<div class="lyrhint">Lines with [mm:ss.cc] tags flow with the song. SAVE stores on this device and queues the edit for the Azz DB. RESET refetches from sources.</div>';
+    var ta=$("lyrta");
+    if(ta&&ta.setSelectionRange)try{ta.setSelectionRange(start.length,start.length);}catch(e){}
+    return;
+  }
   var c=LYRCACHE[r.id];
   if(typeof c==="string")c=LYRCACHE[r.id]={txt:c,lrc:""};
   if(c===undefined){box.innerHTML='<div class="lyrstate">'+iconSVG("lyr")+'Fetching lyrics…</div>';return;}
@@ -667,13 +705,12 @@ function renderLyrics(){
       '<div class="lyrsync" id="lyrsync">'+lines.map(function(l,i){
         return '<button class="lyrline" type="button" data-lt="'+l.t.toFixed(2)+'">'+esc(l.x)+"</button>";
       }).join("")+"</div>";
-    box.insertAdjacentHTML("afterbegin",contribBar());
+    box.insertAdjacentHTML("afterbegin",lyrTools()+contribBar());
     updateLyricPos(true);
     return;
   }
-  if(c.txt){box.innerHTML=contribBar()+'<span class="lyrchip">'+iconSVG("lyr")+'TEXT'+(c.src?" · "+esc(c.src):"")+'</span><div class="lyrcard"><pre>'+esc(c.txt)+"</pre></div>";return;}
-  box.insertAdjacentHTML("afterbegin",contribBar());
-  box.innerHTML=contribBar()+'<div class="lyrstate">'+iconSVG("lyr")+'Auto-search found nothing for this track.</div>'+
+  if(c.txt){box.innerHTML=lyrTools()+contribBar()+'<span class="lyrchip">'+iconSVG("lyr")+'TEXT'+(c.src?" · "+esc(c.src):"")+'</span><div class="lyrcard"><pre>'+esc(c.txt)+"</pre></div>";return;}
+  box.innerHTML=lyrTools()+contribBar()+'<div class="lyrstate">'+iconSVG("lyr")+'Auto-search found nothing — edit or search below.</div>'+
     '<div class="lyrsearch"><input id="lyrq" type="search" placeholder="Search lyrics manually…" value="'+esc(r.title+" "+(r.artist||""))+'">'+
     '<button class="btn pri" id="lyrgo" type="button">'+iconSVG("search")+"Find</button></div>"+
     '<div id="lyrres" class="lyrres"></div>';
@@ -709,6 +746,7 @@ function renderAll(){renderList();renderMini();renderFull();}
 /* ---------- playback ---------- */
 function loadTrack(id,autoplay){
   var r=byId(id);if(!r)return;
+  LYREDIT=false;
   CUR=id;
   au.src=urlFor(id);
   au.load();
@@ -1488,6 +1526,47 @@ $("lyrbox").addEventListener("click",function(e){
   }
   var cc=e.target.closest?e.target.closest("#contribchip"):null;
   if(cc){copyContribs();return;}
+  var ed=e.target.closest?e.target.closest("#lyredit"):null;
+  if(ed){LYREDIT=true;renderLyrics();return;}
+  var ec=e.target.closest?e.target.closest("#lyrcancel"):null;
+  if(ec){LYREDIT=false;renderLyrics();return;}
+  var st=e.target.closest?e.target.closest("#lyrstamp"):null;
+  if(st){
+    var ta2=$("lyrta");
+    if(ta2){
+      var pos=ta2.selectionStart==null?ta2.value.length:ta2.selectionStart;
+      var tag="["+fmtTS(au.currentTime)+"] ";
+      ta2.value=ta2.value.slice(0,pos)+tag+ta2.value.slice(pos);
+      ta2.focus();
+      try{ta2.setSelectionRange(pos+tag.length,pos+tag.length);}catch(e2){}
+    }
+    return;
+  }
+  var rs=e.target.closest?e.target.closest("#lyrreset"):null;
+  if(rs&&CUR){
+    delete LYRCACHE[CUR];
+    DB.sdel("lyrics",CUR);
+    LYREDIT=false;
+    renderLyrics();
+    lyricsFor(CUR);
+    toast("Refetching lyrics…");
+    return;
+  }
+  var sv=e.target.closest?e.target.closest("#lyrsave"):null;
+  if(sv&&CUR){
+    var rr=byId(CUR),val3=($("lyrta")||{}).value||"";
+    var hasTag=/\[\d{1,2}:\d{1,2}/.test(val3);
+    var lrc3=hasTag?val3.trim():"";
+    var txt3=val3.replace(/\[[^\]]*\]/g,"").replace(/\n{3,}/g,"\n\n").trim();
+    var v3={txt:txt3,lrc:lrc3,src:"USER EDIT"};
+    LYRCACHE[CUR]=v3;
+    DB.sput("lyrics",Object.assign({id:CUR},v3),CUR);
+    pushContrib(rr,v3);
+    LYREDIT=false;
+    renderLyrics();
+    toast("Lyrics saved on this device");
+    return;
+  }
   var pk=e.target.closest?e.target.closest("[data-lp]"):null;
   if(pk&&CUR){
     var it=LYRRES[+pk.getAttribute("data-lp")];
