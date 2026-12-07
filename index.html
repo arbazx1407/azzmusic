@@ -240,6 +240,7 @@ main{padding:10px 0 150px;position:relative;z-index:2}
   </div>
 </header>
 <input id="fin" type="file" accept="audio/*,.mp3,.m4a,.ogg,.oga,.flac,.wav,.aac,.opus" multiple hidden>
+<input id="dirin" type="file" multiple hidden>
 <main class="wrap">
   <div id="list"></div>
   <div class="empty" id="empty" hidden>
@@ -798,19 +799,36 @@ async function ingestFiles(files,silent){
   return added;
 }
 function scanSupported(){return typeof window.showDirectoryPicker==="function";}
+var IN_FRAME=false;
+try{IN_FRAME=window.top!==window.self;}catch(e){IN_FRAME=true;}
+function folderFallback(){
+  if(IN_FRAME){toast("Embedded preview blocks folder access — open the app in its own tab");return;}
+  $("dirin").click();
+}
 async function pickAndScan(){
-  if(!scanSupported()){toast("Folder scan needs Chrome — use Add files");$("fin").click();return;}
+  if(!scanSupported()){folderFallback();return;}
   try{
     var h=await window.showDirectoryPicker({mode:"read",startIn:"music"});
     SCANHANDLE=h;
     await DB.sput("meta",h,"dir");
     await runScan(h,false);
-  }catch(e){if(e&&e.name!=="AbortError")toast("Scan cancelled");}
+  }catch(e){
+    var nm=(e&&e.name)||"";
+    if(nm==="AbortError")return;                 /* user closed the picker: stay silent */
+    if(nm==="SecurityError"||nm==="NotAllowedError"){
+      toast("Folder API blocked here — picking folder the classic way");
+      folderFallback();
+      return;
+    }
+    toast("Scan failed: "+(nm||"unknown error"));
+    folderFallback();
+  }
 }
 async function runScan(h,silent){
   if(SCANNING)return 0;
   SCANNING=true;
   $("scanbtn").disabled=true;
+  if(!silent)toast("Scanning folder…");
   var files=[],depth=0;
   async function walk(dh,d){
     if(d>4||files.length>900)return;
@@ -890,6 +908,13 @@ $("fin").addEventListener("change",function(){
   var fs=Array.prototype.slice.call(this.files||[]);
   this.value="";
   if(fs.length)ingestFiles(fs,false);
+});
+$("dirin").addEventListener("change",function(){
+  var fs=Array.prototype.slice.call(this.files||[]);
+  this.value="";
+  if(!fs.length){toast("No files picked");return;}
+  toast("Scanning "+fs.length+" files…");
+  ingestFiles(fs,false);
 });
 $("mplay").addEventListener("click",toggle);
 $("mnext").addEventListener("click",function(){next(false);});
@@ -979,7 +1004,8 @@ function hydrateThumbs(){
   var th=lsGet("azzm_theme","citrus");
   if(lsGet("azzm_dark",0))document.body.classList.add("dark");
   applyTheme(th);applyDM();
-  if(!scanSupported()){$("scanbtn").innerHTML=iconSVG("plus")+"Add";$("scanbtn").title="Folder scan needs Chrome";}
+  try{$("dirin").webkitdirectory=true;}catch(e){}
+  if(!scanSupported())$("scanbtn").title="Uses folder upload on this browser";
   await DB.init();
   LIB=await DB.all();
   hydrateThumbs();

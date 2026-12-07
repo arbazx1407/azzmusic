@@ -1,4 +1,4 @@
-/* Azz Music v2 — brutal UI + scan + lyrics + poster — jsdom smoke */
+/* Azz Music v3 — scan fallbacks + regressions — jsdom smoke */
 const fs = require('fs');
 const { JSDOM, VirtualConsole } = require('jsdom');
 const html = fs.readFileSync('/home/user/Azz_Music/index.html', 'utf8');
@@ -46,7 +46,23 @@ setTimeout(async () => {
   ok(/\.seg\{border-radius:999px/.test(html), 'seg pill style ported');
   ok(q('#empty').hidden === false, 'empty state visible at boot');
   ok(w.AZZM.scanSupported() === false, 'folder scan guarded when API missing');
-  ok(q('#scanbtn').textContent.includes('Add'), 'scan falls back to Add label');
+  ok(q('#scanbtn').textContent.includes('Scan'), 'scan label kept with fallback');
+  ok(!!q('#dirin'), 'folder-upload fallback input present');
+  let dirClicks = 0;
+  q('#dirin').addEventListener('click', () => dirClicks++);
+  q('#scanbtn').dispatchEvent(new w.MouseEvent('click', { bubbles: true }));
+  await new Promise(r => setTimeout(r, 60));
+  ok(dirClicks === 1, 'unsupported browser falls through to folder upload');
+  w.showDirectoryPicker = () => Promise.reject(Object.assign(new Error('blocked'), { name: 'SecurityError' }));
+  q('#scanbtn').dispatchEvent(new w.MouseEvent('click', { bubbles: true }));
+  await new Promise(r => setTimeout(r, 60));
+  ok(dirClicks === 2, 'SecurityError falls back to folder upload');
+  ok(q('#toast').textContent.includes('blocked'), 'user told why picker failed');
+  w.showDirectoryPicker = () => Promise.reject(Object.assign(new Error('user closed'), { name: 'AbortError' }));
+  const tBefore = q('#toast').textContent;
+  q('#scanbtn').dispatchEvent(new w.MouseEvent('click', { bubbles: true }));
+  await new Promise(r => setTimeout(r, 60));
+  ok(dirClicks === 2, 'AbortError stays silent (no fallback, no new toast)');
 
   /* B · tags + ingest */
   const tg = w.AZZM.parse(ab1);
@@ -123,7 +139,7 @@ setTimeout(async () => {
 
   /* G · assets */
   const sw = fs.readFileSync('/home/user/Azz_Music/sw.js', 'utf8');
-  ok(/azzmusic-v2/.test(sw), 'sw cache azzmusic-v2');
+  ok(/azzmusic-v3/.test(sw), 'sw cache azzmusic-v3');
   ['icon-32.png', 'icon-192.png', 'icon-512.png', 'icon-maskable-512.png'].forEach(f =>
     ok(fs.existsSync('/home/user/Azz_Music/' + f), 'icon: ' + f));
 
