@@ -1,4 +1,4 @@
-/* Azz Music v16 — wave notes-artwork skin + all-library poster pipeline */
+/* Azz Music v17 — feathers artwork bg (no stripes), auto original posters, sound enhancer */
 const fs = require('fs');
 const { JSDOM, VirtualConsole } = require('jsdom');
 const html = fs.readFileSync('/home/user/Azz_Music/index.html', 'utf8');
@@ -564,8 +564,9 @@ setTimeout(async () => {
 
   /* W · v16 wave skin + poster pipeline */
   ok(/body\[data-theme=wave\]\{/.test(html), 'wave theme block exists');
-  ok(/url\("bg-notes.jpg"\) center top\/cover no-repeat fixed/.test(html), 'blue-notes artwork as fixed background');
-  ok(/body\[data-theme=wave\] #bgpat\{background-image:linear-gradient\(rgba\(242,247,255,\.42\)/.test(html), 'readability veil over artwork');
+  ok(/url\("bg-feathers.jpg"\) center top\/cover no-repeat fixed/.test(html), 'blue-feathers artwork as fixed background');
+  ok(!/bg-notes\.jpg/.test(html), 'old notes artwork fully replaced');
+  ok(/body\[data-theme=wave\] #bgpat\{background-image:linear-gradient\(rgba\(246,250,255,\.5\),rgba\(246,250,255,\.5\)\)/.test(html), 'flat uniform veil — no banding stripes');
   ok(/body\[data-theme=wave\] \.mini\{background:rgba\(255,255,255,\.9\)/.test(html), 'wave glass mini player');
   ok(!!q('#artbtn'), 'posters button in toolbar');
   ok(q('#artbtn').textContent.includes('Posters'), 'posters button labeled');
@@ -574,21 +575,30 @@ setTimeout(async () => {
   ok(/1000x1000bb/.test(html), 'itunes artwork upgraded to 1000px');
   ok(typeof w.AZZM.artFor === 'function' && typeof w.AZZM.jsonp === 'function', 'art APIs exported');
 
-  const tNoArt = w.AZZM.lib().find(t => !t.cover && !t.poster && !t.rurl);
   const capUrls = [];
   w.fetch = async (u) => {
     const U = String(u); capUrls.push(U);
-    if (U.includes('itunes.apple.com')) return { ok: true, json: async () => ({ results: [{ trackName: tNoArt ? tNoArt.title : 'X', artistName: tNoArt ? (tNoArt.artist || 'A') : 'A', artworkUrl100: 'https://art.test/100x100bb.png' }] }) };
+    if (U.includes('itunes.apple.com')) return { ok: true, json: async () => ({ results: w.AZZM.lib().map(t => ({ trackName: t.title, artistName: t.artist || 'A', artworkUrl100: 'https://art.test/100x100bb.png' })) }) };
     if (U.includes('art.test')) return { ok: true, blob: async () => new w.Blob([new Uint8Array(2000)], { type: 'image/png' }) };
     return { ok: false };
   };
-  if (tNoArt) {
-    await w.AZZM.artFor(tNoArt.id);
-    ok(capUrls.some(u => u.includes('1000x1000bb')), 'art fetch requested 1000px artwork');
-    ok(!!w.AZZM.lib().find(t => t.id === tNoArt.id).cover, 'poster stored on track after pipeline run');
-  } else {
-    ok(true, 'every track already carries art');
-  }
+  const tArt = w.AZZM.lib()[0];
+  delete tArt.cover; delete tArt.rurl; delete tArt.poster; delete tArt._rt;
+  await w.AZZM.artFor(tArt.id);
+  ok(capUrls.some(u => u.includes('1000x1000bb')), 'art fetch requested 1000px artwork');
+  ok(!!tArt.cover, 'original poster stored on track after pipeline run');
+  ok(typeof w.AZZM.autoPosters === 'function', 'auto poster scan exported');
+  ok(/function autoPosters/.test(html) && /original poster/.test(html), 'auto scan applies original posters with summary toast');
+  ok(!!q('#fenh'), 'sound enhancer button in full player');
+  ok(/createDynamicsCompressor/.test(html) && /highshelf/.test(html) && /lowshelf/.test(html), 'enhancer chain: compressor + shelves');
+  ok(!!w.AZZM.enh() === true, 'enhancer on by default for every song');
+  w.AZZM.setEnh(false);
+  ok(w.AZZM.enh() === false, 'enhancer toggles off');
+  ok(w.JSON.parse(w.localStorage.getItem('azzm_enh')) === 0, 'enhancer choice persisted');
+  w.AZZM.setEnh(true);
+  ok(w.AZZM.enh() === true, 'enhancer back on');
+  ok(/ENHI\.gain\.value=on\?1\.15:1/.test(html), 'loudness lift when enhanced');
+
   const jp = await w.AZZM.jsonp('https://api.deezer.com/search?q=zzz');
   ok(jp === null, 'jsonp fails gracefully when scripts cannot load');
   mClick(q('#artbtn'));
@@ -597,7 +607,7 @@ setTimeout(async () => {
 
   /* G · assets */
   const sw = fs.readFileSync('/home/user/Azz_Music/sw.js', 'utf8');
-  ok(/azzmusic-v16/.test(sw), 'sw cache azzmusic-v16');
+  ok(/azzmusic-v17/.test(sw), 'sw cache azzmusic-v17');
   ['icon-32.png', 'icon-192.png', 'icon-512.png', 'icon-maskable-512.png'].forEach(f =>
     ok(fs.existsSync('/home/user/Azz_Music/' + f), 'icon: ' + f));
 

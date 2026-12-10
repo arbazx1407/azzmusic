@@ -36,9 +36,9 @@ body[data-theme=wave]{
   --tbg:#0d1b3d;--tink:#ffd91c;--tbrd:#2b4a9e;
   --sh:5px 6px 0 rgba(22,38,92,.16);--sh2:4px 4px 0 rgba(22,38,92,.14);--sh3:3px 3px 0 rgba(22,38,92,.12);
   --pat:rgba(43,98,217,.08);
-  background:url("bg-notes.jpg") center top/cover no-repeat fixed,#eef3fb;
+  background:url("bg-feathers.jpg") center top/cover no-repeat fixed,#eef3fb;
 }
-body[data-theme=wave] #bgpat{background-image:linear-gradient(rgba(242,247,255,.42),rgba(242,247,255,.62) 55%,rgba(242,247,255,.8));opacity:1}
+body[data-theme=wave] #bgpat{background-image:linear-gradient(rgba(246,250,255,.5),rgba(246,250,255,.5));opacity:1}
 body[data-theme=wave]::before{background:radial-gradient(circle,rgba(43,98,217,.22),transparent 70%);filter:blur(30px);opacity:.5}
 body[data-theme=wave]::after{background:linear-gradient(200deg,rgba(238,243,251,0),rgba(238,243,251,.55));clip-path:none;opacity:1}
 body[data-theme=wave] header{background:rgba(244,248,255,.76);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-bottom:1px solid rgba(43,74,158,.25)}
@@ -54,8 +54,8 @@ body[data-theme=wave] .row.on{background:rgba(43,98,217,.16);box-shadow:0 0 0 2p
 body[data-theme=wave] .qrow.on{background:rgba(43,98,217,.16)}
 body[data-theme=wave] .seg button.on{background:linear-gradient(135deg,#2b62d9,#4d7cfe);color:#fff}
 body[data-theme=wave] .pbtn{background:#2b62d9;color:#fff}
-body[data-theme=wave] .full{background:linear-gradient(rgba(244,248,255,.9),rgba(244,248,255,.96)),url("bg-notes.jpg") center/cover fixed}
-body[data-theme=wave] .carmode{background:linear-gradient(rgba(244,248,255,.88),rgba(244,248,255,.95)),url("bg-notes.jpg") center/cover fixed}
+body[data-theme=wave] .full{background:linear-gradient(rgba(244,248,255,.9),rgba(244,248,255,.96)),url("bg-feathers.jpg") center/cover fixed}
+body[data-theme=wave] .carmode{background:linear-gradient(rgba(244,248,255,.88),rgba(244,248,255,.95)),url("bg-feathers.jpg") center/cover fixed}
 body[data-theme=wave] .fhead{background:rgba(43,98,217,.12);border-bottom:1px solid rgba(43,74,158,.28)}
 body[data-theme=wave] .art,body[data-theme=wave] .artph{box-shadow:0 16px 44px rgba(22,38,92,.35),0 0 0 1px rgba(43,74,158,.25)}
 body[data-theme=wave] .dtile{background:linear-gradient(135deg,#2b62d9,#4d7cfe);color:#fff}
@@ -585,6 +585,7 @@ body.playing .carart{animation:breathe 5.6s ease-in-out infinite}
       <button class="gbtn" id="fspd" type="button" aria-label="Playback speed"></button>
       <button class="gbtn" id="fsleep" type="button" aria-label="Sleep timer"></button>
       <button class="gbtn" id="feq" type="button" aria-label="Equalizer"></button>
+      <button class="gbtn" id="fenh" type="button" aria-label="Sound enhancer"></button>
       <button class="gbtn" id="ffav" type="button" aria-label="Favorite"></button>
       <button class="gbtn" id="fpl" type="button" aria-label="Add to playlist"></button>
       <button class="gbtn" id="fshare" type="button" aria-label="Share"></button>
@@ -949,6 +950,8 @@ function renderFull(){
   $("flyrchip").innerHTML=iconSVG("lyr")+"LYRICS";
   $("flyrchip").classList.toggle("on",QVIEW==="lyr");
   $("feq").classList.toggle("tog",!$("eqpanel").hidden);
+  $("fenh").innerHTML=iconSVG("wave");
+  $("fenh").classList.toggle("tog",!!ENHON);
   renderSleepBadge();
   renderQueue();renderLyrics();
   if(!$("carmode").hidden)renderCar();
@@ -1247,6 +1250,8 @@ function loadTrack(id,autoplay){
   enrich(r);
 }
 function doPlay(){
+  if(!AC)eqEnsure();
+  applyEnh();
   if(AC&&AC.state==="suspended"){try{AC.resume();}catch(e){}}
   var p=au.play();if(p&&p.catch)p.catch(function(){});
 }
@@ -1860,7 +1865,19 @@ function speedCycle(){
 var EQB=[60,230,910,3600,14000];
 var EQG=lsGet("azzm_eq",[0,0,0,0,0]);
 var EQPRE={Flat:[0,0,0,0,0],Bass:[8,5,0,-2,-1],Vocal:[-2,0,4,3,1],Treble:[-1,0,2,5,7]};
-var AC=null,EQN=[];
+var AC=null,EQN=[],ENHI=null,ENHC=null,ENHL=null,ENHH=null;
+var ENHON=lsGet("azzm_enh",1);
+function applyEnh(){
+  if(!AC||!ENHI)return;
+  var on=!!ENHON;
+  try{
+    ENHI.gain.value=on?1.15:1;
+    ENHC.threshold.value=on?-18:0;
+    ENHC.ratio.value=on?2.6:1;
+    ENHL.gain.value=on?2.2:0;
+    ENHH.gain.value=on?2.6:0;
+  }catch(e){}
+}
 function eqEnsure(){
   if(AC)return true;
   var C=window.AudioContext||window.webkitAudioContext;
@@ -1868,13 +1885,19 @@ function eqEnsure(){
   try{
     AC=new C();
     var src=AC.createMediaElementSource(au),node=src;
+    ENHI=AC.createGain();
+    ENHC=AC.createDynamicsCompressor();
+    ENHC.knee.value=22;ENHC.attack.value=.004;ENHC.release.value=.18;
+    ENHL=AC.createBiquadFilter();ENHL.type="lowshelf";ENHL.frequency.value=105;
+    ENHH=AC.createBiquadFilter();ENHH.type="highshelf";ENHH.frequency.value=8600;
+    src.connect(ENHI);ENHI.connect(ENHC);ENHC.connect(ENHL);ENHL.connect(ENHH);node=ENHH;
     EQN=EQB.map(function(f){
       var b=AC.createBiquadFilter();
       b.type="peaking";b.frequency.value=f;b.Q.value=1;b.gain.value=0;
       node.connect(b);node=b;return b;
     });
     node.connect(AC.destination);
-    applyEq();
+    applyEq();applyEnh();
     return true;
   }catch(e){AC=null;EQN=[];return false;}
 }
@@ -2117,6 +2140,24 @@ $("artbtn").addEventListener("click",async function(){
   ARTFIX=false;$("artbtn").disabled=false;
   toast(got?("Posters updated — "+got+" new found"):"Poster scan done — library already complete");
 });
+function autoPosters(){
+  if(ARTFIX)return;
+  if(navigator.onLine===false)return;
+  var miss=LIB.filter(function(r){return !r.cover&&!r.poster&&!r.rurl;});
+  if(!miss.length)return;
+  ARTFIX=true;
+  (async function(){
+    var got=0;
+    for(var i=0;i<miss.length;i++){
+      delete miss[i]._rt;
+      try{await artFor(miss[i].id);}catch(e){}
+      if(miss[i].cover||miss[i].poster||miss[i].rurl)got++;
+      await new Promise(function(r2){setTimeout(r2,160);});
+    }
+    ARTFIX=false;
+    if(got)toast(got+" original poster"+(got===1?"":"s")+" applied");
+  })();
+}
 /* ---------- v13: sort handler ---------- */
 $("sortbtn").addEventListener("click",function(){
   SORT=SORTS[(SORTS.indexOf(SORT)+1)%SORTS.length];
@@ -2131,14 +2172,14 @@ $("empscan").addEventListener("click",pickAndScan);
 $("fin").addEventListener("change",function(){
   var fs=Array.prototype.slice.call(this.files||[]);
   this.value="";
-  if(fs.length)ingestFiles(fs,false);
+  if(fs.length){ingestFiles(fs,false);setTimeout(autoPosters,1800);}
 });
 $("dirin").addEventListener("change",function(){
   var fs=Array.prototype.slice.call(this.files||[]);
   this.value="";
   if(!fs.length){toast("No files picked");return;}
   toast("Scanning "+fs.length+" files…");
-  ingestFiles(fs,false);
+  ingestFiles(fs,false);setTimeout(autoPosters,1800);
 });
 $("mplay").addEventListener("click",toggle);
 $("mnext").addEventListener("click",function(){next(false);});
@@ -2162,6 +2203,12 @@ $("frep").addEventListener("click",function(){REP=(REP+1)%3;saveUI();renderFull(
   toast(REP===0?"Repeat off":REP===1?"Repeat all":"Repeat one");});
 $("fvolw").addEventListener("click",function(){MUTED=!MUTED;au.muted=MUTED;saveUI();renderFull();});
 $("fspd").addEventListener("click",speedCycle);
+$("fenh").addEventListener("click",function(){
+  ENHON=!ENHON;lsSet("azzm_enh",ENHON?1:0);
+  if(!AC)eqEnsure();
+  applyEnh();renderFull();
+  toast(ENHON?"Sound enhanced — clarity + loudness on":"Enhancer off — flat output");
+});
 $("fsleep").addEventListener("click",function(){
   var cur=SLEEP>0?Math.round((SLEEP-Date.now())/60000):0;
   var opts=[0,15,30,45,60],nx=0;
@@ -2389,6 +2436,7 @@ function hydrateThumbs(){
   renderStats();
   document.addEventListener("visibilitychange",function(){if(document.hidden)saveStats();});
   bootRescan();
+  setTimeout(autoPosters,2600);
   if("serviceWorker" in navigator&&location.protocol==="https:")navigator.serviceWorker.register("sw.js").catch(function(){});
 })();
 window.AZZM={parse:parseTags,ingest:ingestFiles,lyricsFor:lyricsFor,artFor:artFor,scanSupported:scanSupported,
@@ -2398,7 +2446,8 @@ window.AZZM={parse:parseTags,ingest:ingestFiles,lyricsFor:lyricsFor,artFor:artFo
   playlists:function(){return PLISTS;},plCreate:createPL,plAdd:plAddTo,plOpenPop:openPLPop,plClosePop:closePLPop,
   sort:function(){return SORT;},setSort:function(v){SORT=v;lsSet("azzm_sort",v);renderSort();renderList();},
   openCar:openCar,closeCar:closeCar,carOpen:function(){return !$("carmode").hidden;},
-  artFor:artFor,jsonp:jsonp,
+  artFor:artFor,jsonp:jsonp,autoPosters:autoPosters,
+  enh:function(){return ENHON;},setEnh:function(v){ENHON=!!v;lsSet("azzm_enh",ENHON?1:0);if(!AC)eqEnsure();applyEnh();renderFull();},
   plCur:curPL,plRenderChips:renderChips,
   lyricSearch:lyricSearch,applyLyrics:applyLyrics,searchLyrics:searchLyrics,
   contribs:contribs,azzDB:azzDB,detectScript:detectScript,translateFor:translateFor,
