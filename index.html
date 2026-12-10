@@ -479,7 +479,7 @@ body.playing .carart{animation:breathe 5.6s ease-in-out infinite}
 #sortbtn .ic{color:var(--s1)}
 .tbar{flex-wrap:wrap}
 /* ---- v19: spin wheel + vfx (sticker arc wheel) ---- */
-body.wheel .mini{display:none}
+body.wfull .mini{display:none}
 .wheelmode{position:fixed;inset:0;z-index:125;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none;
   background:radial-gradient(circle,rgba(255,255,255,.95) 3px,transparent 3.7px) 0 0/36px 36px,#e9eaf1}
 .wheelmode[hidden]{display:none}
@@ -524,6 +524,36 @@ body.wheel .mini{display:none}
 .pwave{display:flex;align-items:center;gap:2px;height:46px;margin:0 2px 12px;padding:8px 10px;background:#fff;border:2px solid #26262a;border-radius:16px;box-shadow:4px 4px 0 rgba(18,176,176,.35)}
 .pwave i{flex:1;min-width:2px;background:#d9dce6;border-radius:2px}
 .pwave i.on{background:#12b0b0}
+/* --- v21: wheel dock on main page side --- */
+.wexp{padding:6px 8px}
+.wexp .ic{width:14px;height:14px}
+body.wdock:not(.wfull) .wheelmode{position:fixed;inset:auto 0 130px auto;top:var(--docktop,104px);width:min(46vw,252px);
+  background:#f2f3f8;border-left:2px solid #26262a;box-shadow:-4px 0 0 rgba(18,176,176,.35);z-index:45;
+  background-image:radial-gradient(circle,rgba(255,255,255,.9) 2.4px,transparent 3px);background-size:26px 26px}
+body.wdock:not(.wfull) .whead{padding:8px 10px;border-bottom:2px solid #26262a;background:#fff}
+body.wdock:not(.wfull) .wttl{font:900 10px var(--fm);letter-spacing:.18em}
+body.wdock:not(.wfull) .wbrand{width:30px;height:30px;border-radius:10px}
+body.wdock:not(.wfull) .wbrand .ic{width:15px;height:15px}
+body.wdock:not(.wfull) .whead .carx{padding:5px 8px;font:800 9px var(--fm)}
+body.wdock:not(.wfull) .wstage{top:44px;bottom:92px}
+body.wdock:not(.wfull) .witem{width:calc(min(46vw,252px) - 18px);height:52px;gap:8px;padding:5px 7px}
+body.wdock:not(.wfull) .witem img,body.wdock:not(.wfull) .wph{width:38px;height:38px;border-radius:9px}
+body.wdock:not(.wfull) .wph .ic{width:16px;height:16px}
+body.wdock:not(.wfull) .wlb{font:800 11px var(--f)}
+body.wdock:not(.wfull) .wdur{display:none}
+body.wdock:not(.wfull) .wpb{width:28px;height:28px}
+body.wdock:not(.wfull) .wpb .ic{width:11px;height:11px}
+body.wdock:not(.wfull) .wrim{transform:translate(calc(-50% + 300px),-50%);border-width:12px}
+body.wdock:not(.wfull) .wrim2{transform:translate(calc(-50% + 272px),-50%);border-width:7px}
+body.wdock:not(.wfull) .wctrl{bottom:24px;gap:10px}
+body.wdock:not(.wfull) .wplay{width:46px;height:46px}
+body.wdock:not(.wfull) .wplay .ic{width:18px;height:18px}
+body.wdock:not(.wfull) .wcbtn{width:32px;height:32px}
+body.wdock:not(.wfull) .wcbtn .ic{width:14px;height:14px}
+body.wdock:not(.wfull) .whint{display:none}
+body.wdock:not(.wfull) #wfx{opacity:.55}
+body.wdock:not(.wfull) .wrap{padding-right:calc(min(46vw,252px) + 8px)}
+body.wdock:not(.wfull) .mini{left:8px;transform:none;width:calc(100% - min(46vw,252px) - 16px)}
 .hero{padding:16px 4px 10px}
 .hero h1{font:900 24px var(--f);color:var(--ink);letter-spacing:-.01em}
 .hero p{font:700 11.5px var(--f);color:var(--mut);margin-top:3px}
@@ -542,7 +572,7 @@ body.wheel .mini{display:none}
 .bni{width:40px;height:34px;border:none;border-radius:10px;background:transparent;color:#fff;display:grid;place-items:center;cursor:pointer}
 .bni.on{background:var(--acc);color:#231a08;box-shadow:2px 2px 0 rgba(38,38,42,.35)}
 .bni .ic{width:18px;height:18px}
-body.wheel .bnav,body.carmode .bnav{display:none}
+body.wfull .bnav,body.carmode .bnav{display:none}
 .wrap{padding-bottom:138px}
 .frow{display:flex;align-items:center;gap:10px;margin:2px 2px}
 .frow .ftitle{flex:1;min-width:0;margin:0}
@@ -701,6 +731,7 @@ body.wheel .bnav,body.carmode .bnav{display:none}
   <div class="whead">
     <span class="wbrand" id="wbrand"></span>
     <span class="wttl">SPIN WHEEL</span>
+    <button class="carx wexp" id="wexp" type="button" aria-label="Expand wheel"></button>
     <button class="carx" id="wx" type="button">EXIT</button>
   </div>
   <div class="wstage" id="wstage">
@@ -750,6 +781,8 @@ body.wheel .bnav,body.carmode .bnav{display:none}
 /* ---------- icons ---------- */
 var IC={
 home:'<path d="M4 11.2 12 4.4l8 6.8"/><path d="M6.4 10v9.6h11.2V10"/>',
+exp:'<path d="M9 4H4v5M15 4h5v5M9 20H4v-5M15 20h5v-5"/>',
+sq:'<path d="M4 9h5V4M20 9h-5V4M4 15h5v5M20 15h-5v5"/>',
 gear:'<circle cx="12" cy="12" r="3.1"/><path d="M12 3v2.6M12 18.4V21M3 12h2.6M18.4 12H21M5.6 5.6l1.9 1.9M16.5 16.5l1.9 1.9M18.4 5.6l-1.9 1.9M7.5 16.5l-1.9 1.9"/>',
 play:'<path d="M8 5.5v13l10-6.5Z" fill="currentColor" stroke="none"/>',
 pause:'<rect x="7" y="5.5" width="3.4" height="13" rx="1.2" fill="currentColor" stroke="none"/><rect x="13.6" y="5.5" width="3.4" height="13" rx="1.2" fill="currentColor" stroke="none"/>',
@@ -2340,7 +2373,8 @@ function layoutWheel(){
   var kids=$("wring").children;
   var ff=-WTH/WSTEP;
   var front=Math.round(ff)%n;if(front<0)front+=n;
-  var gap=Math.min(76,Math.max(58,((window.innerHeight||700)-225)/6.5));
+  var sh=$("wstage").clientHeight||((window.innerHeight||700)-225);
+  var gap=Math.min(76,Math.max(50,(sh-30)/6.5));
   for(var i=0;i<kids.length;i++){
     var d=i-ff;d=((d%n)+n)%n;if(d>n/2)d-=n;
     var ad=Math.abs(d);
@@ -2410,7 +2444,8 @@ function wfxLoop(){
 }
 function stopWfx(){if(WFXR){cancelAnimationFrame(WFXR);WFXR=null;}}
 function openWheel(){
-  WOPEN=true;$("wheelmode").hidden=false;document.body.classList.add("wheel");
+  WOPEN=true;$("wheelmode").hidden=false;document.body.classList.add("wdock");lsSet("azzm_dock",1);
+  setDockTop();setWexpIcon();
   $("wbrand").innerHTML=iconSVG("disc");
   $("wrep").innerHTML=iconSVG("rep");$("wprev").innerHTML=iconSVG("prev");
   $("wnext").innerHTML=iconSVG("next");$("wshuf").innerHTML=iconSVG("shuf");
@@ -2419,12 +2454,29 @@ function openWheel(){
   if(!WRAF)wheelLoop();
 }
 function closeWheel(){
-  WOPEN=false;$("wheelmode").hidden=true;document.body.classList.remove("wheel");
+  WOPEN=false;$("wheelmode").hidden=true;document.body.classList.remove("wdock");document.body.classList.remove("wfull");lsSet("azzm_dock",0);
   stopWfx();
   if(WRAF){cancelAnimationFrame(WRAF);WRAF=null;}
 }
-$("whbtn").addEventListener("click",openWheel);
-$("wx").addEventListener("click",closeWheel);
+function setDockTop(){
+  var h=document.querySelector("header");
+  try{$("wheelmode").style.setProperty("--docktop",((h&&h.offsetHeight)||104)+"px");}catch(e){}
+}
+function setWexpIcon(){
+  $("wexp").innerHTML=iconSVG(document.body.classList.contains("wfull")?"sq":"exp");
+}
+function toggleWheelFull(){
+  document.body.classList.toggle("wfull");
+  setWexpIcon();layoutWheel();
+}
+window.addEventListener("resize",function(){if(WOPEN){setDockTop();layoutWheel();}});
+$("whbtn").addEventListener("click",function(){if(WOPEN)closeWheel();else openWheel();});
+$("bnwheel").addEventListener("click",function(){if(WOPEN)closeWheel();else openWheel();});
+$("wexp").addEventListener("click",toggleWheelFull);
+$("wx").addEventListener("click",function(){
+  if(document.body.classList.contains("wfull")){document.body.classList.remove("wfull");setWexpIcon();layoutWheel();}
+  else closeWheel();
+});
 $("wstage").addEventListener("pointerdown",function(e){
   WDRAG=true;WMOVED=0;WLY=e.clientY;WSNAP=null;WVEL=0;WPEND=false;
   try{this.setPointerCapture(e.pointerId);}catch(e2){}
@@ -2480,7 +2532,7 @@ $("bnhome").innerHTML=iconSVG("home");$("bnfav").innerHTML=iconSVG("heart");
 $("bnwheel").innerHTML=iconSVG("disc");$("bntheme").innerHTML=iconSVG("gear");
 $("bnhome").addEventListener("click",function(){setBn("bnhome");try{window.scrollTo({top:0,behavior:"smooth"});}catch(e){window.scrollTo(0,0);}});
 $("bnfav").addEventListener("click",function(){setBn("bnfav");var c=document.querySelector('.chip[data-ch="fav"]');if(c)c.click();});
-$("bnwheel").addEventListener("click",function(){setBn("bnwheel");openWheel();});
+$("bnwheel").addEventListener("click",function(){setBn("bnwheel");});
 $("bntheme").addEventListener("click",function(){setBn("bntheme");$("thbtn").click();});
 $("list").addEventListener("click",function(e){
   var ap=e.target.closest?e.target.closest("[data-aplay]"):null;
@@ -2823,6 +2875,7 @@ function hydrateThumbs(){
   bootRescan();
   setTimeout(autoPosters,2600);
   setInterval(function(){if(!document.hidden)autoPosters();},60000);
+  setTimeout(function(){if(lsGet("azzm_dock",1))openWheel();},500);
   if("serviceWorker" in navigator&&location.protocol==="https:")navigator.serviceWorker.register("sw.js").catch(function(){});
 })();
 window.AZZM={parse:parseTags,ingest:ingestFiles,lyricsFor:lyricsFor,artFor:artFor,scanSupported:scanSupported,
@@ -2834,6 +2887,8 @@ window.AZZM={parse:parseTags,ingest:ingestFiles,lyricsFor:lyricsFor,artFor:artFo
   openCar:openCar,closeCar:closeCar,carOpen:function(){return !$("carmode").hidden;},
   artFor:artFor,jsonp:jsonp,autoPosters:autoPosters,imgProxy:imgProxy,
   openWheel:openWheel,closeWheel:closeWheel,wheelOpen:function(){return WOPEN;},
+  setWheelFull:function(v){if(v!==document.body.classList.contains("wfull"))toggleWheelFull();},
+  wheelFull:function(){return document.body.classList.contains("wfull");},
   wheelTheta:function(){return WTH;},wheelFront:function(){return WFRONT;},wheelCount:function(){return WITEMS.length;},
   enh:function(){return ENHON;},setEnh:function(v){ENHON=!!v;lsSet("azzm_enh",ENHON?1:0);if(!AC)eqEnsure();applyEnh();renderFull();},
   plCur:curPL,plRenderChips:renderChips,

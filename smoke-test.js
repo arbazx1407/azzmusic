@@ -1,4 +1,4 @@
-/* Azz Music v20 — autoplay wheel + sticker home/player, bulletproof posters */
+/* Azz Music v21 — spinning wheel docked on main page side */
 const fs = require('fs');
 const { JSDOM, VirtualConsole } = require('jsdom');
 const html = fs.readFileSync('/home/user/Azz_Music/index.html', 'utf8');
@@ -639,15 +639,27 @@ setTimeout(async () => {
   ok(/api\.allorigins\.win\/raw/.test(html), 'second proxy fallback for poster bytes');
   ok(/\|\|\(r\.rurl&&!r\.rtry\)/.test(html), 'auto scan also repairs hotlinked posters');
   ok(/setInterval\(function\(\)\{if\(!document\.hidden\)autoPosters\(\);\},60000\)/.test(html), 'poster retry loop every minute');
+  w.AZZM.closeWheel();
+  await wait(40);
   q('#bnwheel').dispatchEvent(new w.MouseEvent('click', { bubbles: true }));
   await wait(80);
-  ok(w.AZZM.wheelOpen() === true, 'bottom nav disc opens the wheel');
-  w.AZZM.closeWheel();
+  ok(w.AZZM.wheelOpen() === true, 'bottom nav disc opens the wheel dock');
+  q('#bnwheel').dispatchEvent(new w.MouseEvent('click', { bubbles: true }));
   await wait(60);
+  ok(w.AZZM.wheelOpen() === false, 'bottom nav disc toggles the dock closed');
+  ok(!!q('#wexp'), 'expand button in wheel head');
+  ok(/body\.wdock:not\(\.wfull\) \.wrap\{padding-right/.test(html), 'list makes room for the side dock');
+  ok(/body\.wdock:not\(\.wfull\) \.mini\{left:8px/.test(html), 'mini player shifts left of the dock');
+  w.AZZM.openWheel();
+  await wait(60);
+  w.AZZM.setWheelFull(true);
+  ok(w.AZZM.wheelFull() === true && doc.body.classList.contains('wfull'), 'expand fills the wheel fullscreen');
+  w.AZZM.setWheelFull(false);
+  ok(w.AZZM.wheelFull() === false, 'shrink returns to side dock');
 
   w.AZZM.openWheel();
   await wait(120);
-  ok(w.AZZM.wheelOpen() === true && doc.body.classList.contains('wheel'), 'wheel opens');
+  ok(w.AZZM.wheelOpen() === true && doc.body.classList.contains('wdock'), 'wheel dock opens on main page');
   ok(!!q('.wrim') && !!q('.wrim2'), 'teal + amber arc rim bands');
   ok(!!q('#wrep') && !!q('#wprev') && !!q('#wnext') && !!q('#wshuf') && !!q('#wplay'), 'wheel transport row');
   const wCount = w.AZZM.lib().length;
@@ -696,11 +708,11 @@ setTimeout(async () => {
   w.AZZM.closeWheel();
   await wait(60);
   ok(w.AZZM.wheelOpen() === false && q('#wheelmode').hidden === true, 'EXIT closes the wheel');
-  ok(!doc.body.classList.contains('wheel'), 'wheel class removed');
+  ok(!doc.body.classList.contains('wdock') && !doc.body.classList.contains('wfull'), 'dock classes removed');
 
   /* G · assets */
   const sw = fs.readFileSync('/home/user/Azz_Music/sw.js', 'utf8');
-  ok(/azzmusic-v20/.test(sw), 'sw cache azzmusic-v20');
+  ok(/azzmusic-v21/.test(sw), 'sw cache azzmusic-v21');
   ['icon-32.png', 'icon-192.png', 'icon-512.png', 'icon-maskable-512.png'].forEach(f =>
     ok(fs.existsSync('/home/user/Azz_Music/' + f), 'icon: ' + f));
 
