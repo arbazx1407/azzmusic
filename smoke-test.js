@@ -1,4 +1,4 @@
-/* Azz Music v18 — original clean sound restored (enhancer opt-in), broken-poster self-heal */
+/* Azz Music v19 — sticker skin + arc spin wheel, proxy poster download, silent batched scans */
 const fs = require('fs');
 const { JSDOM, VirtualConsole } = require('jsdom');
 const html = fs.readFileSync('/home/user/Azz_Music/index.html', 'utf8');
@@ -472,6 +472,9 @@ setTimeout(async () => {
   ok(titles.length > 1 && titles.join('|') === sortedT.join('|'), 'list rendered in title order');
   mClick(q('#sortbtn'));
   await wait(50);
+  ok(w.AZZM.sort() === 'album', 'sort cycles to album');
+  mClick(q('#sortbtn'));
+  await wait(50);
   ok(w.AZZM.sort() === 'artist', 'sort cycles to artist');
   mClick(q('#sortbtn'));
   await wait(50);
@@ -564,10 +567,10 @@ setTimeout(async () => {
 
   /* W · v16 wave skin + poster pipeline */
   ok(/body\[data-theme=wave\]\{/.test(html), 'wave theme block exists');
-  ok(/url\("bg-feathers.jpg"\) center top\/cover no-repeat fixed/.test(html), 'blue-feathers artwork as fixed background');
+  ok(!/bg-feathers\.jpg/.test(html), 'feathers artwork retired for sticker paper skin');
   ok(!/bg-notes\.jpg/.test(html), 'old notes artwork fully replaced');
-  ok(/body\[data-theme=wave\] #bgpat\{background-image:linear-gradient\(rgba\(246,250,255,\.5\),rgba\(246,250,255,\.5\)\)/.test(html), 'flat uniform veil — no banding stripes');
-  ok(/body\[data-theme=wave\] \.mini\{background:rgba\(255,255,255,\.9\)/.test(html), 'wave glass mini player');
+  ok(/body\[data-theme=wave\] #bgpat\{background-image:radial-gradient\(circle,rgba\(255,255,255,\.95\) 3px,transparent 3\.7px\)/.test(html), 'paper dot pattern — flat, no banding stripes');
+  ok(/body\[data-theme=wave\] \.row,[^}]*\.mini\{background:#fff;border:2px solid #26262a/.test(html), 'sticker mini player card');
   ok(!!q('#artbtn'), 'posters button in toolbar');
   ok(q('#artbtn').textContent.includes('Posters'), 'posters button labeled');
   ok(/api\.deezer\.com\/search/.test(html), 'deezer source added to art pipeline');
@@ -608,9 +611,77 @@ setTimeout(async () => {
   await wait(300);
   ok(/Posters|poster/i.test(q('#toast').textContent), 'posters button runs library scan with progress toast');
 
+
+  /* WH · v19 sticker skin + arc wheel + poster download */
+  ok(html.indexOf('bg-feathers') === -1, 'feathers background fully removed');
+  ok(/--acc:#f6a83c/.test(html), 'sticker skin amber accent');
+  ok(/rgba\(255,255,255,\.95\) 3px/.test(html), 'paper dot background pattern');
+  ok(/images\.weserv\.nl/.test(html), 'posters downloaded through CORS proxy (saved locally)');
+  ok(/async function artFor\(id,silent\)/.test(html), 'art pipeline supports silent mode (no mid-play re-renders)');
+  ok(/setTimeout\(r2,PLAYING\?900:420\)/.test(html), 'auto scan slows down while music plays (no glitching)');
+  ok(!!q('#tabs') && q('#tabs').children.length === 4, 'Overview/Songs/Album/Artist tabs');
+  ok(!!q('#pwave'), 'sticker waveform card in player');
+  ok(w.AZZM.imgProxy('https://cdn.x/a.jpg').indexOf('https://images.weserv.nl/?url=') === 0, 'imgProxy builds proxy url');
+
+  q('#tabs [data-srt="album"]').dispatchEvent(new w.MouseEvent('click', { bubbles: true }));
+  ok(w.AZZM.sort() === 'album' && q('#tabs [data-srt="album"]').classList.contains('on'), 'album tab sorts by album');
+  q('#tabs [data-srt="recent"]').dispatchEvent(new w.MouseEvent('click', { bubbles: true }));
+  ok(w.AZZM.sort() === 'recent', 'overview tab restores recent sort');
+
+  ok(!!q('#whbtn'), 'header spin-wheel button');
+  w.AZZM.openWheel();
+  await wait(120);
+  ok(w.AZZM.wheelOpen() === true && doc.body.classList.contains('wheel'), 'wheel opens');
+  ok(!!q('.wrim') && !!q('.wrim2'), 'teal + amber arc rim bands');
+  ok(!!q('#wrep') && !!q('#wprev') && !!q('#wnext') && !!q('#wshuf') && !!q('#wplay'), 'wheel transport row');
+  const wCount = w.AZZM.lib().length;
+  ok(w.AZZM.wheelCount() === Math.min(wCount, 60), 'wheel carries every song (capped 60)');
+  ok(qa('#wring .witem').length === Math.min(wCount, 60), 'arc cards rendered');
+  ok(!!q('#wring .witem.front'), 'one card sits at the front');
+  ok(qa('#wring .wpb').length === Math.min(wCount, 60), 'every card has its own play button');
+
+  const th0 = w.AZZM.wheelTheta();
+  q('#wstage').dispatchEvent(new w.MouseEvent('pointerdown', { bubbles: true, clientY: 300 }));
+  q('#wstage').dispatchEvent(new w.MouseEvent('pointermove', { bubbles: true, clientY: 240 }));
+  q('#wstage').dispatchEvent(new w.MouseEvent('pointermove', { bubbles: true, clientY: 190 }));
+  q('#wstage').dispatchEvent(new w.MouseEvent('pointerup', { bubbles: true }));
+  await wait(80);
+  ok(w.AZZM.wheelTheta() !== th0, 'vertical drag spins the wheel');
+  await wait(800);
+
+  const card2 = q('#wring .witem[data-wi="2"]');
+  card2.dispatchEvent(new w.MouseEvent('click', { bubbles: true }));
+  await wait(900);
+  ok(w.AZZM.wheelFront() === 2, 'tapping a card spins it to the front');
+  ok(q('#wring .witem[data-wi="2"]').classList.contains('front'), 'front class follows');
+
+  const libSorted = w.AZZM.lib().slice().sort((a, b) => (b.added || 0) - (a.added || 0));
+  const wantId = libSorted[2].id;
+  q('#wring .witem[data-wi="2"] .wpb').dispatchEvent(new w.MouseEvent('click', { bubbles: true }));
+  await wait(150);
+  ok(w.AZZM.cur() === wantId, 'card play button starts that song');
+  ok(q('#pwave').children.length === 56, 'waveform bars built for the track');
+  q('#wplay').dispatchEvent(new w.MouseEvent('click', { bubbles: true }));
+  await wait(80);
+  ok(w.AZZM.cur() === wantId, 'big hub play toggles the front song');
+  const curBefore = w.AZZM.cur();
+  q('#wnext').dispatchEvent(new w.MouseEvent('click', { bubbles: true }));
+  await wait(80);
+  ok(w.AZZM.cur() !== curBefore, "wheel next button advances");
+  const shufBefore = w.AZZM.shuf();
+  q('#wshuf').dispatchEvent(new w.MouseEvent('click', { bubbles: true }));
+  ok(w.AZZM.shuf() === !shufBefore && q('#wshuf').classList.contains('on') === w.AZZM.shuf(), 'wheel shuffle toggles');
+  q('#wshuf').dispatchEvent(new w.MouseEvent('click', { bubbles: true }));
+  ok(w.AZZM.shuf() === shufBefore, 'wheel shuffle toggles back');
+
+  w.AZZM.closeWheel();
+  await wait(60);
+  ok(w.AZZM.wheelOpen() === false && q('#wheelmode').hidden === true, 'EXIT closes the wheel');
+  ok(!doc.body.classList.contains('wheel'), 'wheel class removed');
+
   /* G · assets */
   const sw = fs.readFileSync('/home/user/Azz_Music/sw.js', 'utf8');
-  ok(/azzmusic-v18/.test(sw), 'sw cache azzmusic-v18');
+  ok(/azzmusic-v19/.test(sw), 'sw cache azzmusic-v19');
   ['icon-32.png', 'icon-192.png', 'icon-512.png', 'icon-maskable-512.png'].forEach(f =>
     ok(fs.existsSync('/home/user/Azz_Music/' + f), 'icon: ' + f));
 

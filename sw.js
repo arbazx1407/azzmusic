@@ -1,8 +1,8 @@
 /* Azz Music offline service worker */
-var C = "azzmusic-v18";
+var C = "azzmusic-v19";
 self.addEventListener("install", function (e) {
   e.waitUntil(caches.open(C).then(function (c) {
-    return c.addAll(["./", "index.html", "manifest.webmanifest", "icon-192.png", "bg-feathers.jpg"]);
+    return c.addAll(["./", "index.html", "manifest.webmanifest", "icon-192.png"]);
   }).then(function () { return self.skipWaiting(); }));
 });
 self.addEventListener("activate", function (e) {
