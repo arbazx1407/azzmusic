@@ -1,4 +1,4 @@
-/* Azz Music v19 — sticker skin + arc spin wheel, proxy poster download, silent batched scans */
+/* Azz Music v20 — autoplay wheel + sticker home/player, bulletproof posters */
 const fs = require('fs');
 const { JSDOM, VirtualConsole } = require('jsdom');
 const html = fs.readFileSync('/home/user/Azz_Music/index.html', 'utf8');
@@ -629,16 +629,32 @@ setTimeout(async () => {
   ok(w.AZZM.sort() === 'recent', 'overview tab restores recent sort');
 
   ok(!!q('#whbtn'), 'header spin-wheel button');
+  ok(!!q('#bnav') && q('#bnav').children.length === 4, 'bottom teal nav pill with 4 icons');
+  ok(!!q('#hero') && /song/.test(q('#herosub').textContent), 'home hero heading + live subtitle');
+  ok(qa('.acard').length >= 2, 'artist shelf cards on overview');
+  ok(!!q('.pcard') && !!q('.wrow #tcur') && !!q('.wrow #tdur'), 'player card wraps waveform + times');
+  ok(!!q('#pvol') && !!q('#pvolpct'), 'speaker volume slider in player card');
+  ok(!!q('.fhead #fshare'), 'share moved to player header');
+  ok(!!q('.frow #ffav'), 'heart sits beside the title');
+  ok(/api\.allorigins\.win\/raw/.test(html), 'second proxy fallback for poster bytes');
+  ok(/\|\|\(r\.rurl&&!r\.rtry\)/.test(html), 'auto scan also repairs hotlinked posters');
+  ok(/setInterval\(function\(\)\{if\(!document\.hidden\)autoPosters\(\);\},60000\)/.test(html), 'poster retry loop every minute');
+  q('#bnwheel').dispatchEvent(new w.MouseEvent('click', { bubbles: true }));
+  await wait(80);
+  ok(w.AZZM.wheelOpen() === true, 'bottom nav disc opens the wheel');
+  w.AZZM.closeWheel();
+  await wait(60);
+
   w.AZZM.openWheel();
   await wait(120);
   ok(w.AZZM.wheelOpen() === true && doc.body.classList.contains('wheel'), 'wheel opens');
   ok(!!q('.wrim') && !!q('.wrim2'), 'teal + amber arc rim bands');
   ok(!!q('#wrep') && !!q('#wprev') && !!q('#wnext') && !!q('#wshuf') && !!q('#wplay'), 'wheel transport row');
   const wCount = w.AZZM.lib().length;
-  ok(w.AZZM.wheelCount() === Math.min(wCount, 60), 'wheel carries every song (capped 60)');
-  ok(qa('#wring .witem').length === Math.min(wCount, 60), 'arc cards rendered');
+  ok(w.AZZM.wheelCount() === Math.min(wCount, 100), 'wheel carries every song (capped 100)');
+  ok(qa('#wring .witem').length === Math.min(wCount, 100), 'arc cards rendered');
   ok(!!q('#wring .witem.front'), 'one card sits at the front');
-  ok(qa('#wring .wpb').length === Math.min(wCount, 60), 'every card has its own play button');
+  ok(qa('#wring .wpb').length === Math.min(wCount, 100), 'every card has its own play button');
 
   const th0 = w.AZZM.wheelTheta();
   q('#wstage').dispatchEvent(new w.MouseEvent('pointerdown', { bubbles: true, clientY: 300 }));
@@ -647,7 +663,10 @@ setTimeout(async () => {
   q('#wstage').dispatchEvent(new w.MouseEvent('pointerup', { bubbles: true }));
   await wait(80);
   ok(w.AZZM.wheelTheta() !== th0, 'vertical drag spins the wheel');
-  await wait(800);
+  await wait(2600);
+  const autoFront = w.AZZM.wheelFront();
+  const recentOrder = w.AZZM.lib().slice().sort((a, b) => (b.added || 0) - (a.added || 0));
+  ok(w.AZZM.cur() === recentOrder[autoFront].id, 'wheel auto-plays the song it settles on (no play press)');
 
   const card2 = q('#wring .witem[data-wi="2"]');
   card2.dispatchEvent(new w.MouseEvent('click', { bubbles: true }));
@@ -681,7 +700,7 @@ setTimeout(async () => {
 
   /* G · assets */
   const sw = fs.readFileSync('/home/user/Azz_Music/sw.js', 'utf8');
-  ok(/azzmusic-v19/.test(sw), 'sw cache azzmusic-v19');
+  ok(/azzmusic-v20/.test(sw), 'sw cache azzmusic-v20');
   ['icon-32.png', 'icon-192.png', 'icon-512.png', 'icon-maskable-512.png'].forEach(f =>
     ok(fs.existsSync('/home/user/Azz_Music/' + f), 'icon: ' + f));
 
