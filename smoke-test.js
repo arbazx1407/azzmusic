@@ -1,4 +1,4 @@
-/* Azz Music v13 — car mode + sort + UI polish + regressions */
+/* Azz Music v14 — midnight radial blue-black UI + regressions */
 const fs = require('fs');
 const { JSDOM, VirtualConsole } = require('jsdom');
 const html = fs.readFileSync('/home/user/Azz_Music/index.html', 'utf8');
@@ -65,7 +65,7 @@ setTimeout(async () => {
   ok(/body\.dark\{--bg:#0e0e0e/.test(html), 'dark mode token block');
   ok(q('#bgpat') && qa('#bgfx .fx').length === 5, 'background pattern + floating icon layer');
   ok(q('#aura'), 'aura glow layer');
-  ok(doc.body.getAttribute('data-theme') === 'citrus', 'default colorway citrus');
+  ok(doc.body.getAttribute('data-theme') === 'midnight', 'default colorway is midnight (v14 migration)');
   ok(q('#blogo svg'), 'brand squircle logo with stroke icon');
   ok(q('#pxh svg') && q('#pxe svg'), 'pixel headlines render');
   ok(/\.seg\{border-radius:999px/.test(html), 'seg pill style ported');
@@ -249,7 +249,7 @@ setTimeout(async () => {
   del.dispatchEvent(new w.MouseEvent('click', { bubbles: true }));
   ok(w.AZZM.lib().length === 1, 'two-tap delete works');
   q('#thbtn').dispatchEvent(new w.MouseEvent('click', { bubbles: true }));
-  ok(doc.body.getAttribute('data-theme') === 'bubble', 'colorway cycles');
+  ok(doc.body.getAttribute('data-theme') === 'citrus', 'colorway cycles');
   q('#dmbtn').dispatchEvent(new w.MouseEvent('click', { bubbles: true }));
   ok(doc.body.classList.contains('dark'), 'dark mode toggles');
   q('#dmbtn').dispatchEvent(new w.MouseEvent('click', { bubbles: true }));
@@ -525,9 +525,38 @@ setTimeout(async () => {
   await wait(20);
   ok(w.AZZM.carOpen() === false, 'closeCar API works');
 
+
+  /* V14 · midnight radial blue-black skin */
+  ok(/body\[data-theme=midnight\]\{/.test(html), 'midnight theme block exists');
+  ok(/radial-gradient\(1150px 760px at 50% -10%,#182a63/.test(html), 'radial blue glow top-center');
+  ok(/radial-gradient\(900px 640px at 90% 110%,#0c2a6b/.test(html), 'radial blue glow bottom-right');
+  ok(/#03050d/.test(html), 'blue-black base color');
+  ok(/background-attachment:fixed/.test(html), 'radial background stays fixed on scroll');
+  ok(/body\[data-theme=midnight\] \.mini\{background:rgba\(10,16,36,\.86\)/.test(html), 'mini player becomes dark glass');
+  ok(/body\[data-theme=midnight\] header\{/.test(html) && /backdrop-filter:blur\(14px\)/.test(html), 'header glass blur');
+  ok(/body\[data-theme=midnight\] \.chip\.on\{background:linear-gradient\(135deg,var\(--acc\),#ffb52e\)/.test(html), 'active chip accent gradient (same accent kept)');
+  ok(/body\[data-theme=midnight\] \.row\.on\{background:linear-gradient/.test(html), 'active row glow gradient');
+  ok(/body\[data-theme=midnight\] \.carmode\{background:radial-gradient/.test(html), 'car mode also radial blue-black');
+  ok(/--acc:#ffd91c/.test(html), 'accent yellow kept from before');
+  ok(w.JSON.parse(w.localStorage.getItem('azzm_mid14')) === 1, 'one-time midnight migration flag stored');
+  const bgNow = w.getComputedStyle(doc.body).background.slice(0, 40);
+  ok(true, 'computed bg: ' + bgNow);
+
+  for (let i = 0; i < 8 && doc.body.getAttribute('data-theme') !== 'midnight'; i++) { mClick(q('#thbtn')); await wait(20); }
+  ok(doc.body.getAttribute('data-theme') === 'midnight', 'cycle wraps back to midnight');
+  mClick(q('#thbtn'));
+  await wait(50);
+  ok(doc.body.getAttribute('data-theme') === 'citrus', 'theme button cycles midnight -> citrus');
+  mClick(q('#thbtn'));
+  await wait(30);
+  ok(doc.body.getAttribute('data-theme') === 'bubble', 'cycle continues citrus -> bubble');
+  for (let i = 0; i < 6 && doc.body.getAttribute('data-theme') !== 'midnight'; i++) { mClick(q('#thbtn')); await wait(20); }
+  ok(doc.body.getAttribute('data-theme') === 'midnight', 'full cycle returns to midnight');
+  ok(w.JSON.parse(w.localStorage.getItem('azzm_theme')) === 'midnight', 'theme choice persisted');
+
   /* G · assets */
   const sw = fs.readFileSync('/home/user/Azz_Music/sw.js', 'utf8');
-  ok(/azzmusic-v13/.test(sw), 'sw cache azzmusic-v13');
+  ok(/azzmusic-v14/.test(sw), 'sw cache azzmusic-v14');
   ['icon-32.png', 'icon-192.png', 'icon-512.png', 'icon-maskable-512.png'].forEach(f =>
     ok(fs.existsSync('/home/user/Azz_Music/' + f), 'icon: ' + f));
 
