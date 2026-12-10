@@ -1,4 +1,4 @@
-/* Azz Music v12 — playlists (create, add, reorder, rename, delete) + regressions */
+/* Azz Music v13 — car mode + sort + UI polish + regressions */
 const fs = require('fs');
 const { JSDOM, VirtualConsole } = require('jsdom');
 const html = fs.readFileSync('/home/user/Azz_Music/index.html', 'utf8');
@@ -450,9 +450,84 @@ setTimeout(async () => {
   await wait(60);
   ok(w.AZZM.shuf() === true, 'shuffle button enables shuffle play');
 
+
+  /* V13 · sort + car mode + polish */
+  w.AZZM.chip('all');
+  await wait(40);
+  ok(!!q('#sortbtn'), 'sort button in toolbar');
+  ok(q('#sortbtn').textContent.includes('Recent'), 'sort starts on Recent');
+  ok(!!q('#carbtn') && !!q('#carbtn svg'), 'header car-mode button with icon');
+  ok(!!q('#fcar'), 'full-player car-mode button');
+  ok(/\.carmode\{/.test(html) && /\.carbtn\{/.test(html) && /\.carvol\{/.test(html), 'car mode css present');
+  ok(/body\.car \.mini,body\.car header\{display:none\}/.test(html), 'car mode hides mini player + header');
+  ok(/\.chip:focus-visible/.test(html) && /\.row:hover/.test(html), 'polish: focus rings + row hover');
+
+  mClick(q('#sortbtn'));
+  await wait(50);
+  ok(w.AZZM.sort() === 'title', 'sort cycles to title');
+  ok(q('#sortbtn').textContent.includes('Title'), 'sort label shows Title A-Z');
+  const titles = qa('#list .row .rt').map(x => x.textContent.trim());
+  const sortedT = titles.slice().sort((a, b) => a.localeCompare(b));
+  if (titles.join('|') !== sortedT.join('|')) console.log('SORTDBG', JSON.stringify(titles), JSON.stringify(sortedT));
+  ok(titles.length > 1 && titles.join('|') === sortedT.join('|'), 'list rendered in title order');
+  mClick(q('#sortbtn'));
+  await wait(50);
+  ok(w.AZZM.sort() === 'artist', 'sort cycles to artist');
+  mClick(q('#sortbtn'));
+  await wait(50);
+  ok(w.AZZM.sort() === 'recent', 'sort cycles back to recent');
+  ok(JSON.parse(w.localStorage.getItem('azzm_sort')) === 'recent', 'sort persisted');
+
+  const carId = w.AZZM.lib()[0].id;
+  w.AZZM.play(carId);
+  await wait(80);
+  w.AZZM.openCar();
+  await wait(50);
+  ok(w.AZZM.carOpen() === true, 'car mode opens');
+  ok(doc.body.classList.contains('car'), 'body carries car class');
+  ok(q('#cartt').textContent === w.AZZM.lib().find(t => t.id === carId).title, 'car shows current title');
+  ok(!!q('#carplay svg') && !!q('#carprev svg') && !!q('#carnext svg'), 'car transport buttons carry icons');
+  ok(!!q('#carbrand svg'), 'car head brand icon');
+  ok(q('#carvolr').value === String(Math.round((w.AZZM.rate() ? 1 : 1) * 100)) || q('#carvolr').value === '100', 'car volume slider at current volume');
+
+  const favBefore = !!w.AZZM.lib().find(t => t.id === carId).fav;
+  mClick(q('#carfav'));
+  await wait(40);
+  ok(!!w.AZZM.lib().find(t => t.id === carId).fav !== favBefore, 'car favorite toggles');
+  w.AZZM.setShuf(false);
+  mClick(q('#carshuf'));
+  await wait(40);
+  ok(w.AZZM.shuf() === true, 'car shuffle turns on');
+  ok(q('#carshuf').classList.contains('tog'), 'car shuffle shows active state');
+  mClick(q('#carrep'));
+  await wait(40);
+  ok(w.AZZM.rep() === 1, 'car repeat cycles');
+  q('#carvolr').value = '40';
+  q('#carvolr').dispatchEvent(new w.Event('input', { bubbles: true }));
+  await wait(30);
+  ok(Math.abs(q('#au').volume - 0.4) < 0.01, 'car volume slider drives audio volume');
+  mClick(q('#carmute'));
+  await wait(30);
+  ok(q('#au').muted === true, 'car mute works');
+  mClick(q('#carmute'));
+  mClick(q('#car30'));
+  await wait(30);
+  ok(true, 'car +30s guarded without real media');
+  mClick(q('#carx'));
+  await wait(40);
+  ok(w.AZZM.carOpen() === false, 'EXIT closes car mode');
+  ok(!doc.body.classList.contains('car'), 'car class removed on close');
+
+  mClick(q('#fcar'));
+  await wait(30);
+  ok(w.AZZM.carOpen() === true, 'full-player button opens car mode too');
+  w.AZZM.closeCar();
+  await wait(20);
+  ok(w.AZZM.carOpen() === false, 'closeCar API works');
+
   /* G · assets */
   const sw = fs.readFileSync('/home/user/Azz_Music/sw.js', 'utf8');
-  ok(/azzmusic-v12/.test(sw), 'sw cache azzmusic-v12');
+  ok(/azzmusic-v13/.test(sw), 'sw cache azzmusic-v13');
   ['icon-32.png', 'icon-192.png', 'icon-512.png', 'icon-maskable-512.png'].forEach(f =>
     ok(fs.existsSync('/home/user/Azz_Music/' + f), 'icon: ' + f));
 

@@ -334,6 +334,52 @@ body.playing .art{animation:breathe 5.6s ease-in-out infinite}
 .plpopnew{display:flex;gap:8px;margin-top:6px}
 .plpopnew input{flex:1;min-width:0;background:var(--card2);border:var(--bw) solid var(--bdc);border-radius:12px;padding:10px;font:700 13px var(--f);color:var(--ink);outline:none}
 .plpopnew .btn{flex:none}
+/* ---- v13: car mode + polish ---- */
+body.car .mini,body.car header{display:none}
+.carmode{position:fixed;inset:0;z-index:130;background:linear-gradient(color-mix(in srgb,var(--artc,var(--acc)) 18%,var(--bg)),var(--bg) 52%);display:flex;flex-direction:column;overflow-y:auto}
+.carmode[hidden]{display:none}
+.carhead{display:flex;align-items:center;gap:10px;padding:14px 16px;background:color-mix(in srgb,var(--artc,var(--acc)) 22%,transparent);border-bottom:var(--bw) solid var(--bdc)}
+.carbrand{display:grid;place-items:center;width:38px;height:38px;flex:none;border-radius:12px;background:var(--acc);border:var(--bw) solid var(--bdc);color:var(--acc-ink)}
+.carbrand .ic{width:19px;height:19px}
+.carttl{font:900 13px var(--fm);letter-spacing:.22em;color:var(--ink)}
+.carx{margin-left:auto;border:var(--bw) solid var(--bdc);background:var(--card);color:var(--ink);border-radius:999px;padding:10px 22px;font:900 13px var(--f);box-shadow:var(--sh3);cursor:pointer}
+.carx:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--shc)}
+.carbody{flex:1;display:flex;flex-direction:column;justify-content:center;gap:14px;max-width:640px;width:100%;margin:0 auto;padding:18px 20px calc(24px + env(safe-area-inset-bottom))}
+.carartw{margin:0 auto}
+.carart,.carartph{width:min(52vw,300px);aspect-ratio:1;border-radius:var(--rad);border:var(--bw) solid var(--bdc);box-shadow:var(--sh);object-fit:cover;background:var(--card2);display:block}
+.carartph{display:grid;place-items:center;color:var(--mut)}
+.carartph .ic{width:64px;height:64px}
+body.playing .carart{animation:breathe 5.6s ease-in-out infinite}
+.cart{font:900 26px var(--f);text-align:center;letter-spacing:-.02em;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:0 4px}
+.cara{font:700 15px var(--f);text-align:center;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:0 4px}
+.carseek{display:flex;align-items:center;gap:12px;background:var(--card);border:var(--bw) solid var(--bdc);border-radius:var(--rad2);padding:14px 16px;box-shadow:var(--sh3)}
+.carseek input{flex:1;height:26px;accent-color:var(--line2);margin:0}
+.carseek span{color:var(--mut);font:800 13px var(--fm);min-width:42px}
+.carseek span:last-child{text-align:right}
+.carctrls{display:flex;align-items:center;justify-content:center;gap:18px}
+.carbtn{width:76px;height:76px;border-radius:20px;border:var(--bw) solid var(--bdc);background:var(--card);color:var(--ink);display:grid;place-items:center;box-shadow:var(--sh3);cursor:pointer;position:relative}
+.carbtn .ic{width:32px;height:32px}
+.carbtn:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--shc)}
+.carbtn.carp{width:104px;height:104px;border-radius:999px;background:var(--acc);color:var(--acc-ink);box-shadow:var(--sh)}
+.carbtn.carp .ic{width:44px;height:44px}
+.carbtn.sm{width:58px;height:58px;border-radius:16px}
+.carbtn.sm .ic{width:24px;height:24px}
+.carbtn.sm.txt{font:900 15px var(--fm)}
+.carbtn.tog{background:color-mix(in srgb,var(--acc) 60%,var(--card));color:var(--ink)}
+.carvol{display:flex;align-items:center;gap:12px;background:var(--card);border:var(--bw) solid var(--bdc);border-radius:var(--rad2);padding:12px 16px;box-shadow:var(--sh3)}
+.carvol>span{display:grid;place-items:center;color:var(--mut);flex:none}
+.carvol>span .ic{width:22px;height:22px}
+.carvol input{flex:1;height:26px;accent-color:var(--line2);margin:0}
+.carquick{display:flex;justify-content:center;gap:12px}
+@media (max-height:660px){.carart,.carartph{width:min(36vw,200px)}.cart{font-size:20px}.carbtn{width:62px;height:62px}.carbtn.carp{width:86px;height:86px}.carbody{gap:10px}}
+/* polish pass */
+.chip{transition:transform .15s,box-shadow .15s,background .15s,color .15s}
+.chip:active{transform:translate(1px,1px);box-shadow:2px 2px 0 var(--shc)}
+.chip.on{box-shadow:2px 2px 0 var(--shc)}
+.row:hover{border-color:var(--line2)}
+.gbtn:focus-visible,.carbtn:focus-visible,.chip:focus-visible,.btn:focus-visible,.plpoprow:focus-visible{outline:3px solid var(--s1);outline-offset:2px}
+#sortbtn .ic{color:var(--s1)}
+.tbar{flex-wrap:wrap}
 </style>
 </head>
 <body data-theme="citrus">
@@ -349,6 +395,7 @@ body.playing .art{animation:breathe 5.6s ease-in-out infinite}
     <div class="hrow">
       <span class="blogo" id="blogo"></span>
       <span class="htxt"><span class="pxhead" id="pxh"></span><span class="sub"><span id="libstat">0 TRACKS</span><span>·</span><span id="storestat">DEVICE</span><span>·</span><span id="todaystat">0 PLAYS TODAY</span></span></span>
+      <button class="hbtn" id="carbtn" type="button" aria-label="Car mode"></button>
       <button class="hbtn instbtn" id="instbtn" type="button" aria-label="Install app"></button>
       <button class="hbtn" id="thbtn" type="button" aria-label="Change colorway"></button>
       <button class="hbtn" id="dmbtn" type="button" aria-label="Toggle dark mode"></button>
@@ -357,6 +404,7 @@ body.playing .art{animation:breathe 5.6s ease-in-out infinite}
       <label class="srch"><span id="sico"></span><input id="q" type="search" placeholder="Search songs, artists" autocomplete="off"></label>
       <button class="btn pri" id="scanbtn" type="button"></button>
       <button class="btn" id="impbtn" type="button"></button>
+      <button class="btn" id="sortbtn" type="button" aria-label="Sort order"></button>
     </div>
     <div class="chips" id="chips">
       <button class="chip on" type="button" data-ch="all"></button>
@@ -438,6 +486,7 @@ body.playing .art{animation:breathe 5.6s ease-in-out infinite}
       <button class="gbtn" id="fpl" type="button" aria-label="Add to playlist"></button>
       <button class="gbtn" id="fshare" type="button" aria-label="Share"></button>
       <button class="gbtn" id="fvolw" type="button" aria-label="Mute"></button>
+      <button class="gbtn" id="fcar" type="button" aria-label="Car mode"></button>
     </div>
     <div class="eqpanel" id="eqpanel" hidden>
       <div class="eqpre" id="eqpre"></div>
@@ -450,6 +499,31 @@ body.playing .art{animation:breathe 5.6s ease-in-out infinite}
     </div>
     <div class="qlist" id="qlist"></div>
     <div id="lyrbox" hidden></div>
+  </div>
+</div>
+<div class="carmode" id="carmode" hidden>
+  <div class="carhead">
+    <span class="carbrand" id="carbrand"></span>
+    <span class="carttl">CAR MODE</span>
+    <button class="carx" id="carx" type="button">EXIT</button>
+  </div>
+  <div class="carbody">
+    <div class="carartw"><img class="carart" id="carart" alt="" hidden><span class="carartph" id="carartph"></span></div>
+    <div class="cart" id="cartt">—</div>
+    <div class="cara" id="caraa">—</div>
+    <div class="carseek"><span id="cartc">0:00</span><input id="carseekr" type="range" min="0" max="1000" value="0" step="1" aria-label="Seek"><span id="cartd">0:00</span></div>
+    <div class="carctrls">
+      <button class="carbtn" id="carprev" type="button" aria-label="Previous"></button>
+      <button class="carbtn carp" id="carplay" type="button" aria-label="Play or pause"></button>
+      <button class="carbtn" id="carnext" type="button" aria-label="Next"></button>
+    </div>
+    <div class="carvol"><span id="carvic"></span><input id="carvolr" type="range" min="0" max="100" value="100" aria-label="Volume"><button class="carbtn sm" id="carmute" type="button" aria-label="Mute"></button></div>
+    <div class="carquick">
+      <button class="carbtn sm" id="carfav" type="button" aria-label="Favorite"></button>
+      <button class="carbtn sm" id="carshuf" type="button" aria-label="Shuffle"></button>
+      <button class="carbtn sm" id="carrep" type="button" aria-label="Repeat"></button>
+      <button class="carbtn sm txt" id="car30" type="button">+30s</button>
+    </div>
   </div>
 </div>
 <div class="toast" id="toast"></div>
@@ -490,6 +564,8 @@ spd:'<circle cx="12" cy="13" r="7.5"/><path d="M12 13l3.2-3.2"/><path d="M9 3.5h
 up:'<path d="M12 19.5v-10"/><path d="m7.5 13.5 4.5-4.5 4.5 4.5"/><path d="M5 4.5h14"/>',
 edit:'<path d="M4 20h4L19.5 8.5a2.1 2.1 0 0 0-3-3L5 17Z"/><path d="m13.5 6.5 3 3"/>',
 pl:'<path d="M4 6.5h10M4 11.5h10M4 16.5h6"/><path d="M17.5 9.5v8"/><circle cx="15.6" cy="17.8" r="1.9"/>',
+car:'<path d="M5 16.8v1.7M19 16.8v1.7"/><path d="M3.5 16.5v-3l2-5A2 2 0 0 1 7.4 7h9.2a2 2 0 0 1 1.9 1.5l2 5v3a1 1 0 0 1-1 1h-15a1 1 0 0 1-1-1Z"/><path d="M6.2 13.5h11.6"/><circle cx="7.6" cy="15.7" r=".7" fill="currentColor" stroke="none"/><circle cx="16.4" cy="15.7" r=".7" fill="currentColor" stroke="none"/>',
+sort:'<path d="M4 6.5h10M4 12h7M4 17.5h4"/><path d="M17 8.5v9"/><path d="m14 14.5 3 3 3-3"/>',
 clip:'<rect x="5" y="4.5" width="14" height="16.5" rx="2.5"/><path d="M9 4.5V3h6v1.5"/><path d="m9 13 2 2 4-4.5"/>',
 sleep:'<path d="M20 15A8.5 8.5 0 0 1 9.5 4.5 8.5 8.5 0 1 0 20 15Z"/><path d="M13.5 3.5h4l-4 4.5h4"/>',
 eq:'<path d="M5 20v-6M5 10V4M12 20v-8M12 8V4M19 20v-3M19 13V4"/><circle cx="5" cy="12" r="2"/><circle cx="12" cy="10" r="2"/><circle cx="19" cy="15" r="2"/>'};
@@ -605,6 +681,19 @@ function parseTags(buf){
 /* ---------- state ---------- */
 var LIB=[],URLS={},Q=[],QI=-1,CUR=null,PLAYING=false,SHUF=false,REP=0,VOL=1,MUTED=false,QVIEW="now";
 var QUERY="",LYRCACHE={},SCANHANDLE=null,SCANNING=false;
+/* ---------- v13: sort ---------- */
+var SORT=lsGet("azzm_sort","recent");
+var SORTS=["recent","title","artist"];
+function sortRows(rows){
+  var a=rows.slice();
+  if(SORT==="title")a.sort(function(x,y){return String(x.title).localeCompare(String(y.title));});
+  else if(SORT==="artist")a.sort(function(x,y){return String(x.artist||"").localeCompare(String(y.artist||""))||String(x.title).localeCompare(String(y.title));});
+  else a.sort(function(x,y){return (y.added||0)-(x.added||0);});
+  return a;
+}
+function renderSort(){
+  $("sortbtn").innerHTML=iconSVG("sort")+(SORT==="recent"?"Recent":SORT==="title"?"Title A–Z":"Artist A–Z");
+}
 var au=$("au");
 function lsGet(k,d){try{var v=localStorage.getItem(k);return v==null?d:JSON.parse(v);}catch(e){return d;}}
 function lsSet(k,v){try{localStorage.setItem(k,JSON.stringify(v));}catch(e){}}
@@ -672,7 +761,7 @@ function filtered(){
   var q=QUERY.toLowerCase();
   return base.filter(function(r){return (r.title+" "+r.artist+" "+(r.album||"")).toLowerCase().indexOf(q)>=0;});
 }
-function filteredIds(){return filtered().sort(function(a,b){return (b.added||0)-(a.added||0);}).map(function(r){return r.id;});}
+function filteredIds(){return sortRows(filtered()).map(function(r){return r.id;});}
 function rowHTML(r,on,left,tools){
   return '<button class="row'+(on?" on":"")+'" type="button" data-play="'+r.id+'">'+
     left+
@@ -704,7 +793,7 @@ function renderList(){
     }).join("");
     if(!rows.length)html+='<div class="lyrstate">'+iconSVG("pl")+(ids.length?"No matches in this playlist":"Playlist is empty — tap the playlist icon on any song to add it")+"</div>";
   }else{
-    var rows2=filtered().sort(function(a,b){return (b.added||0)-(a.added||0);});
+    var rows2=sortRows(filtered());
     html=rows2.map(function(r){
       var on=CUR===r.id;
       return rowHTML(r,on,"",
@@ -758,6 +847,7 @@ function renderFull(){
   $("feq").classList.toggle("tog",!$("eqpanel").hidden);
   renderSleepBadge();
   renderQueue();renderLyrics();
+  if(!$("carmode").hidden)renderCar();
 }
 function renderQueue(){
   var html="";
@@ -1095,6 +1185,7 @@ au.addEventListener("timeupdate",function(){
   logSec(au.currentTime-lastT);lastT=au.currentTime;
   updateLyricPos(false);
   if(!seekDrag){$("seek").value=Math.round(p*1000);$("tcur").textContent=fmt(au.currentTime);}
+  if(!$("carmode").hidden)carSeekUI();
   if(d)setPosState();
 });
 au.addEventListener("loadedmetadata",function(){
@@ -1795,6 +1886,90 @@ $("plnewgo").addEventListener("click",function(){
 });
 $("plnewname").addEventListener("keydown",function(e){if(e.key==="Enter")$("plnewgo").click();});
 $("fpl").addEventListener("click",function(){if(CUR)openPLPop(CUR);else openPLPop(null);});
+/* ---------- v13: car mode ---------- */
+function renderCar(){
+  var r=byId(CUR);
+  $("cartt").textContent=r?r.title:"Nothing playing";
+  $("caraa").textContent=r?(r.artist||"Unknown artist"):"Tap a song to start";
+  var im=$("carart"),ph=$("carartph");
+  if(r&&r._th){im.src=r._th;im.hidden=false;ph.style.display="none";}
+  else{im.hidden=true;ph.style.display="grid";}
+  $("carplay").innerHTML=iconSVG(PLAYING?"pause":"play");
+  $("carprev").innerHTML=iconSVG("prev");
+  $("carnext").innerHTML=iconSVG("next");
+  $("carmute").innerHTML=iconSVG(MUTED||VOL===0?"mute":"vol");
+  $("carfav").innerHTML=iconSVG(r&&r.fav?"heart":"hearto");
+  $("carfav").classList.toggle("tog",!!(r&&r.fav));
+  $("carshuf").innerHTML=iconSVG("shuf");
+  $("carshuf").classList.toggle("tog",SHUF);
+  $("carrep").innerHTML=iconSVG("rep")+(REP===2?'<span class="rpbadge">1</span>':"");
+  $("carrep").classList.toggle("tog",REP>0);
+  $("carvic").innerHTML=iconSVG(MUTED||VOL===0?"mute":"vol");
+  $("carbrand").innerHTML=iconSVG("car");
+  $("carartph").innerHTML=iconSVG("music");
+  var v=Math.round((MUTED?0:VOL)*100);
+  if(document.activeElement!==$("carvolr"))$("carvolr").value=v;
+}
+function carSeekUI(){
+  var d=au.duration||0,p=d?au.currentTime/d:0;
+  if(document.activeElement!==$("carseekr"))$("carseekr").value=Math.round(p*1000);
+  $("cartc").textContent=fmt(au.currentTime);
+  $("cartd").textContent=fmt(d);
+}
+function openCar(){
+  $("carmode").hidden=false;
+  document.body.classList.add("car");
+  renderCar();carSeekUI();
+}
+function closeCar(){
+  $("carmode").hidden=true;
+  document.body.classList.remove("car");
+}
+$("carbtn").addEventListener("click",openCar);
+$("fcar").addEventListener("click",openCar);
+$("carx").addEventListener("click",closeCar);
+$("carplay").addEventListener("click",function(){toggle();renderCar();});
+$("carprev").addEventListener("click",function(){prev();renderCar();});
+$("carnext").addEventListener("click",function(){next(false);renderCar();});
+$("carfav").addEventListener("click",function(){if(CUR){toggleFav(CUR);renderCar();}});
+$("carshuf").addEventListener("click",function(){
+  SHUF=!SHUF;saveUI();renderFull();
+  if(SHUF&&CUR)reshuffleFrom(CUR);
+  renderCar();toast(SHUF?"Shuffle on":"Shuffle off");
+});
+$("carrep").addEventListener("click",function(){REP=(REP+1)%3;saveUI();renderFull();renderCar();
+  toast(REP===0?"Repeat off":REP===1?"Repeat all":"Repeat one");});
+$("carmute").addEventListener("click",function(){MUTED=!MUTED;au.muted=MUTED;saveUI();renderFull();renderCar();});
+$("car30").addEventListener("click",function(){
+  try{au.currentTime=Math.min((au.duration||0)||au.currentTime+30,au.currentTime+30);}catch(e){}
+  carSeekUI();
+});
+$("carvolr").addEventListener("input",function(){
+  VOL=parseInt(this.value,10)/100;
+  try{au.volume=VOL;}catch(e){}
+  if(VOL>0&&MUTED){MUTED=false;try{au.muted=false;}catch(e){}}
+  saveUI();
+  $("carvic").innerHTML=iconSVG(MUTED||VOL===0?"mute":"vol");
+  $("carmute").innerHTML=iconSVG(MUTED||VOL===0?"mute":"vol");
+});
+var carSeekDrag=false;
+$("carseekr").addEventListener("pointerdown",function(){carSeekDrag=true;});
+$("carseekr").addEventListener("input",function(){
+  var d=au.duration||0;if(!d)return;
+  $("cartc").textContent=fmt(parseInt(this.value,10)/1000*d);
+});
+$("carseekr").addEventListener("change",function(){
+  var d=au.duration||0;
+  if(d){var t=parseInt(this.value,10)/1000*d;try{au.currentTime=t;lastT=t;}catch(e){}}
+  carSeekDrag=false;carSeekUI();
+});
+void carSeekDrag;
+/* ---------- v13: sort handler ---------- */
+$("sortbtn").addEventListener("click",function(){
+  SORT=SORTS[(SORTS.indexOf(SORT)+1)%SORTS.length];
+  lsSet("azzm_sort",SORT);renderSort();renderList();
+  toast("Sorted by "+(SORT==="recent"?"recently added":SORT==="title"?"title A–Z":"artist A–Z"));
+});
 $("q").addEventListener("input",function(){QUERY=this.value.trim();renderList();});
 $("impbtn").addEventListener("click",function(){$("fin").click();});
 $("empimp").addEventListener("click",function(){$("fin").click();});
@@ -2017,6 +2192,9 @@ function hydrateThumbs(){
   $("sico").innerHTML=iconSVG("search");
   $("impbtn").innerHTML=iconSVG("plus")+"Add";
   $("scanbtn").innerHTML=iconSVG("scan")+"Scan";
+  $("carbtn").innerHTML=iconSVG("car");
+  $("fcar").innerHTML=iconSVG("car");
+  renderSort();
   $("empscan").innerHTML=iconSVG("scan")+"Scan device folder";
   $("empimp").innerHTML=iconSVG("plus")+"Add files";
   $("hintbg").innerHTML=iconSVG("music")+"Background playback + lock-screen controls";
@@ -2063,6 +2241,8 @@ window.AZZM={parse:parseTags,ingest:ingestFiles,lyricsFor:lyricsFor,artFor:artFo
   setSleep:setSleep,sleep:function(){return SLEEP;},speedCycle:speedCycle,rate:function(){return au.playbackRate;},
   fav:toggleFav,chip:function(v){CHIPP=v;renderChips();renderList();},eqSet:eqSet,eqGains:function(){return EQG;},
   playlists:function(){return PLISTS;},plCreate:createPL,plAdd:plAddTo,plOpenPop:openPLPop,plClosePop:closePLPop,
+  sort:function(){return SORT;},setSort:function(v){SORT=v;lsSet("azzm_sort",v);renderSort();renderList();},
+  openCar:openCar,closeCar:closeCar,carOpen:function(){return !$("carmode").hidden;},
   plCur:curPL,plRenderChips:renderChips,
   lyricSearch:lyricSearch,applyLyrics:applyLyrics,searchLyrics:searchLyrics,
   contribs:contribs,azzDB:azzDB,detectScript:detectScript,translateFor:translateFor,
