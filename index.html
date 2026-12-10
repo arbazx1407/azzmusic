@@ -1250,8 +1250,9 @@ function loadTrack(id,autoplay){
   enrich(r);
 }
 function doPlay(){
-  if(!AC)eqEnsure();
-  applyEnh();
+  var need=ENHON||EQG.some(function(g){return !!g;});
+  if(!AC&&need)eqEnsure();
+  if(AC)applyEnh();
   if(AC&&AC.state==="suspended"){try{AC.resume();}catch(e){}}
   var p=au.play();if(p&&p.catch)p.catch(function(){});
 }
@@ -1866,16 +1867,16 @@ var EQB=[60,230,910,3600,14000];
 var EQG=lsGet("azzm_eq",[0,0,0,0,0]);
 var EQPRE={Flat:[0,0,0,0,0],Bass:[8,5,0,-2,-1],Vocal:[-2,0,4,3,1],Treble:[-1,0,2,5,7]};
 var AC=null,EQN=[],ENHI=null,ENHC=null,ENHL=null,ENHH=null;
-var ENHON=lsGet("azzm_enh",1);
+var ENHON=lsGet("azzm_enh",0);
 function applyEnh(){
   if(!AC||!ENHI)return;
   var on=!!ENHON;
   try{
-    ENHI.gain.value=on?1.15:1;
-    ENHC.threshold.value=on?-18:0;
-    ENHC.ratio.value=on?2.6:1;
-    ENHL.gain.value=on?2.2:0;
-    ENHH.gain.value=on?2.6:0;
+    ENHI.gain.value=on?1.06:1;
+    ENHC.threshold.value=on?-22:0;
+    ENHC.ratio.value=on?2:1;
+    ENHL.gain.value=on?1.6:0;
+    ENHH.gain.value=on?1.8:0;
   }catch(e){}
 }
 function eqEnsure(){
@@ -1932,6 +1933,20 @@ function shareTrack(){
   }catch(e){}
   toast(txt);
 }
+document.addEventListener("error",function(e){
+  var t=e.target;if(!t||t.tagName!=="IMG")return;
+  var src=t.getAttribute?t.getAttribute("src")||"":"";
+  if(!src||src.indexOf("data:")===0||src.indexOf("blob:")===0)return;
+  for(var i=0;i<LIB.length;i++){var r=LIB[i];
+    if(r.rurl&&r.rurl===src){
+      r.rurl="";r._th="";r._ms="";
+      try{DB.put(r);}catch(e2){}
+      renderList();
+      if(CUR===r.id)renderAll();
+      break;
+    }
+  }
+},true);
 /* ---------- toast ---------- */
 var toastT=null;
 function toast(msg){
@@ -2207,7 +2222,7 @@ $("fenh").addEventListener("click",function(){
   ENHON=!ENHON;lsSet("azzm_enh",ENHON?1:0);
   if(!AC)eqEnsure();
   applyEnh();renderFull();
-  toast(ENHON?"Sound enhanced — clarity + loudness on":"Enhancer off — flat output");
+  toast(ENHON?"Enhancer on — gentle clarity + volume":"Enhancer off — original clean sound");
 });
 $("fsleep").addEventListener("click",function(){
   var cur=SLEEP>0?Math.round((SLEEP-Date.now())/60000):0;

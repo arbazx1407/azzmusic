@@ -1,4 +1,4 @@
-/* Azz Music v17 — feathers artwork bg (no stripes), auto original posters, sound enhancer */
+/* Azz Music v18 — original clean sound restored (enhancer opt-in), broken-poster self-heal */
 const fs = require('fs');
 const { JSDOM, VirtualConsole } = require('jsdom');
 const html = fs.readFileSync('/home/user/Azz_Music/index.html', 'utf8');
@@ -591,13 +591,16 @@ setTimeout(async () => {
   ok(/function autoPosters/.test(html) && /original poster/.test(html), 'auto scan applies original posters with summary toast');
   ok(!!q('#fenh'), 'sound enhancer button in full player');
   ok(/createDynamicsCompressor/.test(html) && /highshelf/.test(html) && /lowshelf/.test(html), 'enhancer chain: compressor + shelves');
-  ok(!!w.AZZM.enh() === true, 'enhancer on by default for every song');
-  w.AZZM.setEnh(false);
-  ok(w.AZZM.enh() === false, 'enhancer toggles off');
-  ok(w.JSON.parse(w.localStorage.getItem('azzm_enh')) === 0, 'enhancer choice persisted');
+  ok(!!w.AZZM.enh() === false, 'enhancer OFF by default — songs exactly like before');
   w.AZZM.setEnh(true);
-  ok(w.AZZM.enh() === true, 'enhancer back on');
-  ok(/ENHI\.gain\.value=on\?1\.15:1/.test(html), 'loudness lift when enhanced');
+  ok(w.AZZM.enh() === true, 'enhancer opts in on request');
+  ok(/ENHI\.gain\.value=on\?1\.06:1/.test(html), 'gentle loudness lift — no clipping');
+  ok(/ENHC\.ratio\.value=on\?2:1/.test(html), 'mild compression ratio when on');
+  w.AZZM.setEnh(false);
+  ok(w.AZZM.enh() === false, 'enhancer toggles back off');
+  ok(w.JSON.parse(w.localStorage.getItem('azzm_enh')) === 0, 'enhancer choice persisted');
+  ok(/var need=ENHON\|\|EQG\.some/.test(html), 'audio chain only built when enhancer or EQ actually used');
+  ok(/document\.addEventListener\("error"/.test(html) && /r\.rurl="";r\._th="";r\._ms="";/.test(html), 'broken remote posters self-heal to placeholder');
 
   const jp = await w.AZZM.jsonp('https://api.deezer.com/search?q=zzz');
   ok(jp === null, 'jsonp fails gracefully when scripts cannot load');
@@ -607,7 +610,7 @@ setTimeout(async () => {
 
   /* G · assets */
   const sw = fs.readFileSync('/home/user/Azz_Music/sw.js', 'utf8');
-  ok(/azzmusic-v17/.test(sw), 'sw cache azzmusic-v17');
+  ok(/azzmusic-v18/.test(sw), 'sw cache azzmusic-v18');
   ['icon-32.png', 'icon-192.png', 'icon-512.png', 'icon-maskable-512.png'].forEach(f =>
     ok(fs.existsSync('/home/user/Azz_Music/' + f), 'icon: ' + f));
 
