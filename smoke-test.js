@@ -1,4 +1,4 @@
-/* Azz Music v11 — offline transliteration (read in english letters) + regressions */
+/* Azz Music v12 — playlists (create, add, reorder, rename, delete) + regressions */
 const fs = require('fs');
 const { JSDOM, VirtualConsole } = require('jsdom');
 const html = fs.readFileSync('/home/user/Azz_Music/index.html', 'utf8');
@@ -14,6 +14,31 @@ const dom = new JSDOM(html, {
 });
 const w = dom.window, doc = w.document;
 const q = s => doc.querySelector(s), qa = s => [...doc.querySelectorAll(s)];
+
+/* jsdom window here lacks TextDecoder/TextEncoder — shim from node util */
+if (typeof w.TextDecoder === 'undefined') { const tu = require('util'); w.TextDecoder = tu.TextDecoder; w.TextEncoder = tu.TextEncoder; }
+
+/* jsdom 24 in this env lacks Blob.arrayBuffer/text — shim via FileReader */
+if (typeof w.Blob.prototype.arrayBuffer !== 'function') {
+  w.Blob.prototype.arrayBuffer = function () {
+    return new Promise((res, rej) => {
+      const fr = new w.FileReader();
+      fr.onload = () => res(fr.result);
+      fr.onerror = () => rej(fr.error);
+      fr.readAsArrayBuffer(this);
+    });
+  };
+}
+if (typeof w.Blob.prototype.text !== 'function') {
+  w.Blob.prototype.text = function () {
+    return new Promise((res, rej) => {
+      const fr = new w.FileReader();
+      fr.onload = () => res(fr.result);
+      fr.onerror = () => rej(fr.error);
+      fr.readAsText(this);
+    });
+  };
+}
 
 function id3buf(title, artist) {
   const enc = 0;
@@ -322,9 +347,112 @@ setTimeout(async () => {
   await new Promise(r2 => setTimeout(r2, 30));
   ok(true, 'copy fallback guarded without clipboard');
 
+
+  /* P · v12 playlists */
+  const plB1 = (() => { const b = id3buf('Playlist Tune One', 'Pl Artist'); return b.buffer.slice(b.byteOffset, b.byteOffset + b.byteLength); })();
+  const plB2 = (() => { const b = id3buf('Playlist Tune Two', 'Pl Artist'); return b.buffer.slice(b.byteOffset, b.byteOffset + b.byteLength); })();
+  await w.AZZM.ingest([new w.File([plB1], 'pl1.mp3', { type: 'audio/mpeg' })], false);
+  await w.AZZM.ingest([new w.File([plB2], 'pl2.mp3', { type: 'audio/mpeg' })], false);
+  const plId1 = w.AZZM.lib().find(t => t.title === 'Playlist Tune One').id;
+  const plId2 = w.AZZM.lib().find(t => t.title === 'Playlist Tune Two').id;
+  const mClick = el => el.dispatchEvent(new w.MouseEvent('click', { bubbles: true }));
+  const wait = ms => new Promise(r => setTimeout(r, ms));
+
+  ok(!!q('#fpl'), 'full-player add-to-playlist button present');
+  ok(/\.plbar\{/.test(html) && /\.plpop\{/.test(html) && /\.plpoprow\{/.test(html), 'playlist css present');
+  let bootChips = qa('#chips .chip').map(c => c.getAttribute('data-ch'));
+  ok(bootChips.join(',') === 'all,fav,newpl', 'boot chips: all / fav / new playlist');
+
+  mClick(q('#chips [data-ch="newpl"]'));
+  await wait(60);
+  ok(w.AZZM.playlists().length === 1, 'playlist created from chip');
+  ok(w.AZZM.playlists()[0].nm === 'Playlist 1', 'default playlist name');
+  ok(!!q('.plbar') && !!q('#plname'), 'playlist bar with rename input visible');
+  ok(qa('#chips .chip').length === 4, 'playlist chip added to chip row');
+  ok(q('#chips .chip[data-ch^="pl:"]').classList.contains('on'), 'playlist chip active');
+
+  const plName = q('#plname');
+  plName.value = 'Road Nights';
+  plName.dispatchEvent(new w.Event('change', { bubbles: true }));
+  await wait(40);
+  ok(w.AZZM.playlists()[0].nm === 'Road Nights', 'rename persists');
+  ok(q('#chips .chip[data-ch^="pl:"]').textContent.includes('Road Nights'), 'chip shows new name');
+
+  mClick(q('#chips [data-ch="all"]'));
+  await wait(40);
+  ok(qa('#list [data-addpl]').length >= 2, 'every row has add-to-playlist button');
+  ok(q('.plbar') === null, 'playlist bar hidden in all view');
+
+  mClick(q('#list [data-addpl="' + plId1 + '"]'));
+  await wait(40);
+  ok(q('#plpop').hidden === false, 'add-to-playlist popover opens');
+  ok(q('#plpopttl').textContent.includes('ADD TO PLAYLIST'), 'popover titled for track');
+  ok(qa('#plpoplist .plpoprow').length === 1, 'popover lists one playlist');
+  mClick(q('#plpoplist .plpoprow'));
+  await wait(40);
+  ok(w.AZZM.playlists()[0].items.includes(plId1), 'track added to playlist');
+  ok(q('#plpoplist .plpoprow').classList.contains('has'), 'added state shown (ADDED)');
+
+  q('#plnewname').value = 'Study Mix';
+  mClick(q('#plnewgo'));
+  await wait(60);
+  ok(w.AZZM.playlists().length === 2, 'popover creates second playlist');
+  const studyMix = w.AZZM.playlists().find(x => x.nm === 'Study Mix');
+  ok(studyMix && studyMix.items.includes(plId1), 'pending track auto-added to new playlist');
+  ok(q('#plpop').hidden === true, 'popover closed after create');
+  ok(q('.plsub').textContent.includes('1 TRACK'), 'playlist bar shows track count');
+
+  ok(w.AZZM.plAdd(studyMix.id, plId2) === true, 'plAdd API adds second track');
+  ok(w.AZZM.plAdd(studyMix.id, plId2) === false, 'duplicate add rejected');
+  mClick(q('#chips [data-ch="all"]'));
+  await wait(30);
+  mClick(q('#chips .chip[data-ch="pl:' + studyMix.id + '"]'));
+  await wait(40);
+  let order = w.AZZM.plCur().items.slice();
+  ok(order[0] === plId1 && order[1] === plId2, 'playlist view shows both tracks in order');
+  ok(qa('#list [data-plup]').length === 2 && qa('#list [data-plrm]').length === 2, 'reorder + remove controls on rows');
+
+  mClick(q('#list [data-pldn="' + plId1 + '"]'));
+  await wait(40);
+  order = w.AZZM.plCur().items.slice();
+  ok(order[0] === plId2 && order[1] === plId1, 'move-down reorders playlist');
+  mClick(q('#list [data-plup="' + plId1 + '"]'));
+  await wait(40);
+  order = w.AZZM.plCur().items.slice();
+  ok(order[0] === plId1, 'move-up restores order');
+
+  const stored = JSON.parse(w.localStorage.getItem('azzm_plists'));
+  ok(Array.isArray(stored) && stored.length === 2, 'playlists persisted to localStorage');
+
+  mClick(q('#list [data-plrm="' + plId1 + '"]'));
+  await wait(40);
+  ok(w.AZZM.plCur().items.length === 1 && !w.AZZM.plCur().items.includes(plId1), 'remove-from-playlist works');
+
+  mClick(q('#pldel'));
+  await wait(30);
+  ok(q('#toast').textContent.includes('Tap again'), 'delete arms with warning toast');
+  ok(q('#pldel').classList.contains('arm'), 'delete button armed state');
+  mClick(q('#pldel'));
+  await wait(40);
+  ok(w.AZZM.playlists().length === 1, 'second tap deletes playlist');
+  ok(qa('#chips .chip').length === 4, 'chip row back to all/fav/1 playlist/new');
+  ok(q('#chips [data-ch="all"]').classList.contains('on'), 'view falls back to All');
+  ok(q('.plbar') === null, 'playlist bar gone after delete');
+
+  const rn = w.AZZM.playlists()[0];
+  mClick(q('#chips .chip[data-ch="pl:' + rn.id + '"]'));
+  await wait(40);
+  mClick(q('#plplay'));
+  await wait(60);
+  ok(w.AZZM.q().join(',') === [rn.items[0]].filter(Boolean).join(',') || w.AZZM.q().length === rn.items.length, 'play-all queues the playlist');
+  ok(w.AZZM.shuf() === false, 'play-all disables shuffle');
+  mClick(q('#plshuf'));
+  await wait(60);
+  ok(w.AZZM.shuf() === true, 'shuffle button enables shuffle play');
+
   /* G · assets */
   const sw = fs.readFileSync('/home/user/Azz_Music/sw.js', 'utf8');
-  ok(/azzmusic-v11/.test(sw), 'sw cache azzmusic-v11');
+  ok(/azzmusic-v12/.test(sw), 'sw cache azzmusic-v12');
   ['icon-32.png', 'icon-192.png', 'icon-512.png', 'icon-maskable-512.png'].forEach(f =>
     ok(fs.existsSync('/home/user/Azz_Music/' + f), 'icon: ' + f));
 
