@@ -1,4 +1,4 @@
-/* Azz Music v21 — spinning wheel docked on main page side */
+/* Azz Music v22 — clipped marquee, clean titles, sky-blue neon, poster retry */
 const fs = require('fs');
 const { JSDOM, VirtualConsole } = require('jsdom');
 const html = fs.readFileSync('/home/user/Azz_Music/index.html', 'utf8');
@@ -612,9 +612,19 @@ setTimeout(async () => {
   ok(/Posters|poster/i.test(q('#toast').textContent), 'posters button runs library scan with progress toast');
 
 
+  /* WH · v22 fixes */
+  ok(/\.mmid\{min-width:0;cursor:pointer;color:var\(--acc-ink\);overflow:hidden/.test(html), 'mini title clipped inside its column (no text over poster)');
+  ok(/--acc:#22d3ee/.test(html) && html.indexOf('#f6a83c') === -1, 'orange replaced by sky-blue neon everywhere');
+  ok(/0 0 14px rgba\(34,211,238,\.6\)/.test(html), 'neon glow on accent buttons');
+  ok(w.AZZM.cleanTitle('dr 527d5afOne Name From Jailer 2 140') === 'One Name From Jailer 2', 'garbage id prefix + trailing tag stripped');
+  ok(w.AZZM.cleanTitle('01 - Song Name 320') === 'Song Name', 'leading number + bitrate stripped');
+  ok(w.AZZM.cleanTitle('One Name From Jailer 2') === 'One Name From Jailer 2', 'clean titles untouched');
+  ok(/var i2=0;i2<hits\.length&&!blob;i2\+\+/.test(html), 'title-only iTunes art pass');
+  ok(/setInterval\(function\(\)\{if\(!document\.hidden\)retryGen\(\);\},300000\)/.test(html), 'generated posters retried for originals every 5 min');
+
   /* WH · v19 sticker skin + arc wheel + poster download */
   ok(html.indexOf('bg-feathers') === -1, 'feathers background fully removed');
-  ok(/--acc:#f6a83c/.test(html), 'sticker skin amber accent');
+  ok(/--acc:#22d3ee/.test(html), 'sticker skin sky-blue accent');
   ok(/rgba\(255,255,255,\.95\) 3px/.test(html), 'paper dot background pattern');
   ok(/images\.weserv\.nl/.test(html), 'posters downloaded through CORS proxy (saved locally)');
   ok(/async function artFor\(id,silent\)/.test(html), 'art pipeline supports silent mode (no mid-play re-renders)');
@@ -712,7 +722,7 @@ setTimeout(async () => {
 
   /* G · assets */
   const sw = fs.readFileSync('/home/user/Azz_Music/sw.js', 'utf8');
-  ok(/azzmusic-v21/.test(sw), 'sw cache azzmusic-v21');
+  ok(/azzmusic-v22/.test(sw), 'sw cache azzmusic-v22');
   ['icon-32.png', 'icon-192.png', 'icon-512.png', 'icon-maskable-512.png'].forEach(f =>
     ok(fs.existsSync('/home/user/Azz_Music/' + f), 'icon: ' + f));
 
