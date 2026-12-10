@@ -39,16 +39,30 @@ body[data-theme=midnight]{
   --sh3:0 3px 12px rgba(0,0,0,.45),0 0 0 1px rgba(110,140,255,.09);
   --pat:rgba(160,190,255,.10);
   background:
-    radial-gradient(1150px 760px at 50% -10%,#182a63 0%,transparent 62%),
-    radial-gradient(900px 640px at 90% 110%,#0c2a6b 0%,transparent 58%),
-    radial-gradient(720px 520px at 6% 98%,#101d4a 0%,transparent 55%),
-    radial-gradient(600px 420px at 82% 18%,#1a2f7030 0%,transparent 60%),
-    #03050d;
+    radial-gradient(1200px 820px at 50% -14%, #27439a 0%, transparent 58%),
+    radial-gradient(980px 720px at 90% 112%, #123f8f 0%, transparent 56%),
+    radial-gradient(840px 640px at 2% 96%, #2f1d78 0%, transparent 54%),
+    radial-gradient(720px 500px at 80% 12%, rgba(14,84,122,.34) 0%, transparent 60%),
+    radial-gradient(580px 440px at 20% 24%, rgba(63,29,117,.26) 0%, transparent 60%),
+    radial-gradient(900px 500px at 50% 118%, rgba(34,211,238,.10) 0%, transparent 60%),
+    #02040b;
   background-attachment:fixed;
 }
-body[data-theme=midnight]::before{background:radial-gradient(circle,rgba(77,124,254,.34),transparent 70%);filter:blur(34px);opacity:.55}
-body[data-theme=midnight]::after{background:radial-gradient(circle at 100% 100%,rgba(124,108,240,.30),transparent 70%);clip-path:none;border-radius:50% 0 0 0;filter:blur(38px);opacity:.55}
-body[data-theme=midnight] #bgpat{background-image:radial-gradient(var(--pat) 1.2px,transparent 1.4px),radial-gradient(rgba(255,217,28,.06) 1px,transparent 1.2px);background-size:34px 34px,52px 52px;background-position:0 0,17px 25px}
+@keyframes midAuroraA{0%,100%{transform:translate3d(-5vw,3vh,0) scale(1) rotate(0deg);opacity:.5}50%{transform:translate3d(6vw,-4vh,0) scale(1.22) rotate(16deg);opacity:.78}}
+@keyframes midAuroraB{0%,100%{transform:translate3d(4vw,-3vh,0) scale(1.08);opacity:.42}50%{transform:translate3d(-6vw,4vh,0) scale(.92);opacity:.64}}
+@keyframes midStars{0%,100%{opacity:.55}50%{opacity:.95}}
+body[data-theme=midnight]::before{left:-14vw;top:-8vh;width:66vw;height:66vh;border-radius:50%;
+  background:conic-gradient(from 210deg at 50% 50%,rgba(77,124,254,.55),rgba(124,108,240,.46),rgba(34,211,238,.34),rgba(240,74,120,.26),rgba(77,124,254,.55));
+  filter:blur(72px);animation:midAuroraA 26s ease-in-out infinite}
+body[data-theme=midnight]::after{right:-12vw;bottom:-10vh;width:60vw;height:58vh;clip-path:none;border-radius:50%;
+  background:conic-gradient(from 30deg at 50% 50%,rgba(34,211,238,.38),rgba(77,124,254,.44),rgba(168,85,247,.38),rgba(34,211,238,.38));
+  filter:blur(84px);animation:midAuroraB 32s ease-in-out infinite}
+body[data-theme=midnight] #bgpat{background-image:
+  radial-gradient(rgba(195,220,255,.18) 1.3px,transparent 1.5px),
+  radial-gradient(rgba(255,217,28,.10) 1px,transparent 1.2px),
+  radial-gradient(rgba(140,180,255,.13) 1.7px,transparent 1.9px);
+  background-size:38px 38px,56px 56px,92px 92px;background-position:0 0,19px 27px,43px 11px;
+  animation:midStars 7s ease-in-out infinite}
 body[data-theme=midnight] #aura{opacity:.4}
 body[data-theme=midnight] header{background:linear-gradient(rgba(3,5,13,.82),rgba(3,5,13,.45));border-bottom:1px solid rgba(120,150,255,.16);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
 body[data-theme=midnight] .blogo{box-shadow:0 0 0 3px rgba(255,217,28,.22),0 0 26px rgba(255,217,28,.35)}

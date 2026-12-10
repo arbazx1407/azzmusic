@@ -1,4 +1,4 @@
-/* Azz Music v14 — midnight radial blue-black UI + regressions */
+/* Azz Music v15 — attractive animated midnight background + regressions */
 const fs = require('fs');
 const { JSDOM, VirtualConsole } = require('jsdom');
 const html = fs.readFileSync('/home/user/Azz_Music/index.html', 'utf8');
@@ -528,10 +528,17 @@ setTimeout(async () => {
 
   /* V14 · midnight radial blue-black skin */
   ok(/body\[data-theme=midnight\]\{/.test(html), 'midnight theme block exists');
-  ok(/radial-gradient\(1150px 760px at 50% -10%,#182a63/.test(html), 'radial blue glow top-center');
-  ok(/radial-gradient\(900px 640px at 90% 110%,#0c2a6b/.test(html), 'radial blue glow bottom-right');
-  ok(/#03050d/.test(html), 'blue-black base color');
+  ok(/radial-gradient\(1200px 820px at 50% -14%, #27439a/.test(html), 'radial blue glow top-center (richer)');
+  ok(/radial-gradient\(980px 720px at 90% 112%, #123f8f/.test(html), 'radial blue glow bottom-right (richer)');
+  ok(/#02040b/.test(html), 'deeper blue-black base color');
   ok(/background-attachment:fixed/.test(html), 'radial background stays fixed on scroll');
+  ok(/@keyframes midAuroraA/.test(html) && /@keyframes midAuroraB/.test(html), 'aurora orb drift keyframes');
+  ok(/conic-gradient\(from 210deg/.test(html) && /conic-gradient\(from 30deg/.test(html), 'two conic aurora orbs (blue/violet/cyan/pink)');
+  ok(/filter:blur\(72px\)/.test(html) && /filter:blur\(84px\)/.test(html), 'aurora orbs heavily blurred for soft glow');
+  ok(/@keyframes midStars/.test(html), 'starfield twinkle keyframe');
+  ok(/rgba\(195,220,255,\.18\) 1\.3px/.test(html), 'three-layer richer starfield');
+  ok(/animation:midAuroraA 26s/.test(html) && /animation:midAuroraB 32s/.test(html), 'slow GPU-friendly aurora animations');
+  ok(/prefers-reduced-motion:reduce/.test(html), 'reduced-motion still respected globally');
   ok(/body\[data-theme=midnight\] \.mini\{background:rgba\(10,16,36,\.86\)/.test(html), 'mini player becomes dark glass');
   ok(/body\[data-theme=midnight\] header\{/.test(html) && /backdrop-filter:blur\(14px\)/.test(html), 'header glass blur');
   ok(/body\[data-theme=midnight\] \.chip\.on\{background:linear-gradient\(135deg,var\(--acc\),#ffb52e\)/.test(html), 'active chip accent gradient (same accent kept)');
@@ -556,7 +563,7 @@ setTimeout(async () => {
 
   /* G · assets */
   const sw = fs.readFileSync('/home/user/Azz_Music/sw.js', 'utf8');
-  ok(/azzmusic-v14/.test(sw), 'sw cache azzmusic-v14');
+  ok(/azzmusic-v15/.test(sw), 'sw cache azzmusic-v15');
   ['icon-32.png', 'icon-192.png', 'icon-512.png', 'icon-maskable-512.png'].forEach(f =>
     ok(fs.existsSync('/home/user/Azz_Music/' + f), 'icon: ' + f));
 
