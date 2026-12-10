@@ -1,4 +1,4 @@
-/* Azz Music v22 — clipped marquee, clean titles, sky-blue neon, poster retry */
+/* Azz Music v23 — layout de-mess: no font inflation, clean header, dock glued */
 const fs = require('fs');
 const { JSDOM, VirtualConsole } = require('jsdom');
 const html = fs.readFileSync('/home/user/Azz_Music/index.html', 'utf8');
@@ -612,6 +612,14 @@ setTimeout(async () => {
   ok(/Posters|poster/i.test(q('#toast').textContent), 'posters button runs library scan with progress toast');
 
 
+  /* WH · v23 layout fixes */
+  ok(/html\{-webkit-text-size-adjust:100%;text-size-adjust:100%\}/.test(html), 'mobile font inflation disabled (header stays compact)');
+  ok(/\.htxt\{flex:1;min-width:0;overflow:hidden\}/.test(html), 'pixel title clipped inside its column');
+  ok(/\.pxhead svg\{height:19px;width:auto;max-width:100%/.test(html), 'pixel title scales down on narrow screens');
+  ok(/\.tbar \.srch\{flex:1 1 100%\}/.test(html), 'search bar gets its own full row');
+  ok(/\.tbar \.btn\{flex:1 1 0;min-width:0/.test(html), 'toolbar buttons share one even row');
+  ok(/new ResizeObserver\(function\(\)\{setDockTop\(\);\}\)/.test(html), 'dock top tracks header height live');
+
   /* WH · v22 fixes */
   ok(/\.mmid\{min-width:0;cursor:pointer;color:var\(--acc-ink\);overflow:hidden/.test(html), 'mini title clipped inside its column (no text over poster)');
   ok(/--acc:#22d3ee/.test(html) && html.indexOf('#f6a83c') === -1, 'orange replaced by sky-blue neon everywhere');
@@ -722,7 +730,7 @@ setTimeout(async () => {
 
   /* G · assets */
   const sw = fs.readFileSync('/home/user/Azz_Music/sw.js', 'utf8');
-  ok(/azzmusic-v22/.test(sw), 'sw cache azzmusic-v22');
+  ok(/azzmusic-v23/.test(sw), 'sw cache azzmusic-v23');
   ['icon-32.png', 'icon-192.png', 'icon-512.png', 'icon-maskable-512.png'].forEach(f =>
     ok(fs.existsSync('/home/user/Azz_Music/' + f), 'icon: ' + f));
 
