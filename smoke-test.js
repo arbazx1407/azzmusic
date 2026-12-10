@@ -1,4 +1,4 @@
-/* Azz Music v15 — attractive animated midnight background + regressions */
+/* Azz Music v16 — wave notes-artwork skin + all-library poster pipeline */
 const fs = require('fs');
 const { JSDOM, VirtualConsole } = require('jsdom');
 const html = fs.readFileSync('/home/user/Azz_Music/index.html', 'utf8');
@@ -7,7 +7,7 @@ const ok = (c, m) => { if (!c) fails.push(m); console.log((c ? 'PASS' : 'FAIL') 
 
 const errs = [];
 const vc = new VirtualConsole();
-vc.on('jsdomError', e => { const m = String(e.message || e); if (/getContext|scrollTo|Not implemented|createObjectURL/.test(m)) return; errs.push('jsdomError: ' + m); });
+vc.on('jsdomError', e => { const m = String(e.message || e); if (/getContext|scrollTo|Not implemented|createObjectURL|Could not load|load script/.test(m)) return; errs.push('jsdomError: ' + m); });
 vc.on('error', (...a) => errs.push('console.error: ' + a.join(' ')));
 const dom = new JSDOM(html, {
   url: 'https://arbazx1407.github.io/azzmusic/', runScripts: 'dangerously', pretendToBeVisual: true, virtualConsole: vc
@@ -65,7 +65,7 @@ setTimeout(async () => {
   ok(/body\.dark\{--bg:#0e0e0e/.test(html), 'dark mode token block');
   ok(q('#bgpat') && qa('#bgfx .fx').length === 5, 'background pattern + floating icon layer');
   ok(q('#aura'), 'aura glow layer');
-  ok(doc.body.getAttribute('data-theme') === 'midnight', 'default colorway is midnight (v14 migration)');
+  ok(doc.body.getAttribute('data-theme') === 'wave', 'default colorway is wave (v16 migration)');
   ok(q('#blogo svg'), 'brand squircle logo with stroke icon');
   ok(q('#pxh svg') && q('#pxe svg'), 'pixel headlines render');
   ok(/\.seg\{border-radius:999px/.test(html), 'seg pill style ported');
@@ -249,7 +249,7 @@ setTimeout(async () => {
   del.dispatchEvent(new w.MouseEvent('click', { bubbles: true }));
   ok(w.AZZM.lib().length === 1, 'two-tap delete works');
   q('#thbtn').dispatchEvent(new w.MouseEvent('click', { bubbles: true }));
-  ok(doc.body.getAttribute('data-theme') === 'citrus', 'colorway cycles');
+  ok(doc.body.getAttribute('data-theme') === 'midnight', 'colorway cycles');
   q('#dmbtn').dispatchEvent(new w.MouseEvent('click', { bubbles: true }));
   ok(doc.body.classList.contains('dark'), 'dark mode toggles');
   q('#dmbtn').dispatchEvent(new w.MouseEvent('click', { bubbles: true }));
@@ -561,9 +561,43 @@ setTimeout(async () => {
   ok(doc.body.getAttribute('data-theme') === 'midnight', 'full cycle returns to midnight');
   ok(w.JSON.parse(w.localStorage.getItem('azzm_theme')) === 'midnight', 'theme choice persisted');
 
+
+  /* W · v16 wave skin + poster pipeline */
+  ok(/body\[data-theme=wave\]\{/.test(html), 'wave theme block exists');
+  ok(/url\("bg-notes.jpg"\) center top\/cover no-repeat fixed/.test(html), 'blue-notes artwork as fixed background');
+  ok(/body\[data-theme=wave\] #bgpat\{background-image:linear-gradient\(rgba\(242,247,255,\.42\)/.test(html), 'readability veil over artwork');
+  ok(/body\[data-theme=wave\] \.mini\{background:rgba\(255,255,255,\.9\)/.test(html), 'wave glass mini player');
+  ok(!!q('#artbtn'), 'posters button in toolbar');
+  ok(q('#artbtn').textContent.includes('Posters'), 'posters button labeled');
+  ok(/api\.deezer\.com\/search/.test(html), 'deezer source added to art pipeline');
+  ok(/output=jsonp&callback=/.test(html), 'jsonp wrapper for CORS-free lookup');
+  ok(/1000x1000bb/.test(html), 'itunes artwork upgraded to 1000px');
+  ok(typeof w.AZZM.artFor === 'function' && typeof w.AZZM.jsonp === 'function', 'art APIs exported');
+
+  const tNoArt = w.AZZM.lib().find(t => !t.cover && !t.poster && !t.rurl);
+  const capUrls = [];
+  w.fetch = async (u) => {
+    const U = String(u); capUrls.push(U);
+    if (U.includes('itunes.apple.com')) return { ok: true, json: async () => ({ results: [{ trackName: tNoArt ? tNoArt.title : 'X', artistName: tNoArt ? (tNoArt.artist || 'A') : 'A', artworkUrl100: 'https://art.test/100x100bb.png' }] }) };
+    if (U.includes('art.test')) return { ok: true, blob: async () => new w.Blob([new Uint8Array(2000)], { type: 'image/png' }) };
+    return { ok: false };
+  };
+  if (tNoArt) {
+    await w.AZZM.artFor(tNoArt.id);
+    ok(capUrls.some(u => u.includes('1000x1000bb')), 'art fetch requested 1000px artwork');
+    ok(!!w.AZZM.lib().find(t => t.id === tNoArt.id).cover, 'poster stored on track after pipeline run');
+  } else {
+    ok(true, 'every track already carries art');
+  }
+  const jp = await w.AZZM.jsonp('https://api.deezer.com/search?q=zzz');
+  ok(jp === null, 'jsonp fails gracefully when scripts cannot load');
+  mClick(q('#artbtn'));
+  await wait(300);
+  ok(/Posters|poster/i.test(q('#toast').textContent), 'posters button runs library scan with progress toast');
+
   /* G · assets */
   const sw = fs.readFileSync('/home/user/Azz_Music/sw.js', 'utf8');
-  ok(/azzmusic-v15/.test(sw), 'sw cache azzmusic-v15');
+  ok(/azzmusic-v16/.test(sw), 'sw cache azzmusic-v16');
   ['icon-32.png', 'icon-192.png', 'icon-512.png', 'icon-maskable-512.png'].forEach(f =>
     ok(fs.existsSync('/home/user/Azz_Music/' + f), 'icon: ' + f));
 

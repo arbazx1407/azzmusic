@@ -25,6 +25,43 @@ body[data-theme=mint]{--bg:#7ee2a8;--s1:#f04a78;--s2:#7c6cf0;--card:#f4fff8;--ca
 body[data-theme=sky]{--bg:#4fb3da;--s1:#f04a78;--s2:#ffd91c;--card:#f2fbff;--card2:#fffdf8;--ink:#111;--ink2:#222;--mut:#3d5a66;--acc:#ffd91c;--acc-ink:#111}
 body[data-theme=paper]{--bg:#f2ede2;--s1:#f04a78;--s2:#7c6cf0;--card:#fffdf6;--card2:#fffdf8;--ink:#111;--ink2:#222;--mut:#6b665a;--acc:#ffd91c;--acc-ink:#111}
 body.dark{--bg:#0e0e0e;--card:#1a1a1a;--card2:#202020;--ink:#f4f1e6;--ink2:#ddd8c9;--mut:#9a958a;--bdc:var(--acc);--shc:var(--acc);--line:rgba(255,217,28,.22);--line2:var(--acc);--tbg:#000;--tink:var(--acc);--tbrd:var(--acc)}
+/* ---- v16: WAVE · blue-notes artwork skin (default) ---- */
+body[data-theme=wave]{
+  --bg:#eef3fb;--s1:#2b62d9;--s2:#7c6cf0;
+  --card:rgba(255,255,255,.84);--card2:rgba(255,255,255,.94);
+  --ink:#0d1b3d;--ink2:#22305c;--mut:#5a6a95;
+  --acc:#ffd91c;--acc-ink:#141824;
+  --bdc:#2b4a9e;--shc:#16265c;
+  --line:rgba(43,74,158,.18);--line2:#2b62d9;
+  --tbg:#0d1b3d;--tink:#ffd91c;--tbrd:#2b4a9e;
+  --sh:5px 6px 0 rgba(22,38,92,.16);--sh2:4px 4px 0 rgba(22,38,92,.14);--sh3:3px 3px 0 rgba(22,38,92,.12);
+  --pat:rgba(43,98,217,.08);
+  background:url("bg-notes.jpg") center top/cover no-repeat fixed,#eef3fb;
+}
+body[data-theme=wave] #bgpat{background-image:linear-gradient(rgba(242,247,255,.42),rgba(242,247,255,.62) 55%,rgba(242,247,255,.8));opacity:1}
+body[data-theme=wave]::before{background:radial-gradient(circle,rgba(43,98,217,.22),transparent 70%);filter:blur(30px);opacity:.5}
+body[data-theme=wave]::after{background:linear-gradient(200deg,rgba(238,243,251,0),rgba(238,243,251,.55));clip-path:none;opacity:1}
+body[data-theme=wave] header{background:rgba(244,248,255,.76);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-bottom:1px solid rgba(43,74,158,.25)}
+body[data-theme=wave] .row,body[data-theme=wave] .qrow,body[data-theme=wave] .card,
+body[data-theme=wave] .plpopcard,body[data-theme=wave] .seek,body[data-theme=wave] .eqpanel,
+body[data-theme=wave] .plbar,body[data-theme=wave] .plpoprow,body[data-theme=wave] .hbtn,
+body[data-theme=wave] .ctrls .gbtn,body[data-theme=wave] .ctrls2 .gbtn,body[data-theme=wave] .btn,
+body[data-theme=wave] .carbtn,body[data-theme=wave] .carseek,body[data-theme=wave] .carvol{backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+body[data-theme=wave] .mini{background:rgba(255,255,255,.9);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px)}
+body[data-theme=wave] .chip.on{background:linear-gradient(135deg,#2b62d9,#4d7cfe);color:#fff;box-shadow:0 4px 16px rgba(43,98,217,.4)}
+body[data-theme=wave] .chip{background:rgba(255,255,255,.8)}
+body[data-theme=wave] .row.on{background:rgba(43,98,217,.16);box-shadow:0 0 0 2px rgba(43,98,217,.4),var(--sh3)}
+body[data-theme=wave] .qrow.on{background:rgba(43,98,217,.16)}
+body[data-theme=wave] .seg button.on{background:linear-gradient(135deg,#2b62d9,#4d7cfe);color:#fff}
+body[data-theme=wave] .pbtn{background:#2b62d9;color:#fff}
+body[data-theme=wave] .full{background:linear-gradient(rgba(244,248,255,.9),rgba(244,248,255,.96)),url("bg-notes.jpg") center/cover fixed}
+body[data-theme=wave] .carmode{background:linear-gradient(rgba(244,248,255,.88),rgba(244,248,255,.95)),url("bg-notes.jpg") center/cover fixed}
+body[data-theme=wave] .fhead{background:rgba(43,98,217,.12);border-bottom:1px solid rgba(43,74,158,.28)}
+body[data-theme=wave] .art,body[data-theme=wave] .artph{box-shadow:0 16px 44px rgba(22,38,92,.35),0 0 0 1px rgba(43,74,158,.25)}
+body[data-theme=wave] .dtile{background:linear-gradient(135deg,#2b62d9,#4d7cfe);color:#fff}
+body[data-theme=wave] .plic{background:linear-gradient(135deg,#2b62d9,#4d7cfe);color:#fff}
+body[data-theme=wave] .lyrline.on{background:rgba(43,98,217,.16);box-shadow:0 0 0 2px rgba(43,98,217,.35)}
+body[data-theme=wave] .toast{background:#0d1b3d;color:#ffd91c;border-color:#2b4a9e}
 /* ---- v14: MIDNIGHT · radial blue-black skin (same accents) ---- */
 body[data-theme=midnight]{
   --bg:#03050d;--s1:#f04a78;--s2:#7c6cf0;
@@ -470,6 +507,7 @@ body.playing .carart{animation:breathe 5.6s ease-in-out infinite}
       <button class="btn pri" id="scanbtn" type="button"></button>
       <button class="btn" id="impbtn" type="button"></button>
       <button class="btn" id="sortbtn" type="button" aria-label="Sort order"></button>
+      <button class="btn" id="artbtn" type="button" aria-label="Find posters"></button>
     </div>
     <div class="chips" id="chips">
       <button class="chip on" type="button" data-ch="all"></button>
@@ -758,6 +796,7 @@ function sortRows(rows){
 }
 function renderSort(){
   $("sortbtn").innerHTML=iconSVG("sort")+(SORT==="recent"?"Recent":SORT==="title"?"Title A–Z":"Artist A–Z");
+  $("artbtn").innerHTML=iconSVG("disc")+"Posters";
 }
 var au=$("au");
 function lsGet(k,d){try{var v=localStorage.getItem(k);return v==null?d:JSON.parse(v);}catch(e){return d;}}
@@ -770,7 +809,7 @@ function urlFor(id){
   return URLS[id];
 }
 /* ---------- themes (same colorways as Azz Habits) ---------- */
-var THEMES=["midnight","citrus","bubble","grape","mint","sky","paper"];
+var THEMES=["wave","midnight","citrus","bubble","grape","mint","sky","paper"];
 function applyTheme(t){document.body.setAttribute("data-theme",t);
   var m=document.querySelector('meta[name="theme-color"]');
   if(m)m.setAttribute("content",document.body.classList.contains("dark")?"#0e0e0e":getComputedStyle(document.body).getPropertyValue("--bg").trim());
@@ -1466,9 +1505,22 @@ async function blobFrom(url){
   try{var ir=await fetch(url);if(ir&&ir.ok){var b=await ir.blob();if(b&&b.size>500)return b;}}catch(e){}
   return null;
 }
+var _jpn=0;
+function jsonp(url){
+  return new Promise(function(res){
+    var cb="__azzjp"+(++_jpn)+"_"+Date.now();
+    var sc=document.createElement("script");
+    var to=setTimeout(function(){cleanup();res(null);},7000);
+    function cleanup(){clearTimeout(to);try{delete window[cb];}catch(e){}try{if(sc.parentNode)sc.parentNode.removeChild(sc);}catch(e){}}
+    window[cb]=function(d){cleanup();res(d);};
+    sc.src=url+(url.indexOf("?")>=0?"&":"?")+"output=jsonp&callback="+cb;
+    sc.onerror=function(){cleanup();res(null);};
+    document.head.appendChild(sc);
+  });
+}
 async function artFor(id){
   var r=byId(id);if(!r)return "";
-  if(r.cover&&!r.pgen)return r._th||"";
+  if((r.cover&&!r.pgen)||r.rurl)return r._th||"";
   if(r.pgen&&r._rt)return r._th||"";
   r._rt=1;
   var blob=null;
@@ -1481,10 +1533,25 @@ async function artFor(id){
         var hits=(j&&j.results)||[];
         for(var i=0;i<hits.length&&!blob;i++){
           if(hits[i].artworkUrl100&&artMatch(hits[i],r))
-            blob=await blobFrom(hits[i].artworkUrl100.replace("100x100bb","600x600bb"));
+            blob=await blobFrom(hits[i].artworkUrl100.replace("100x100bb","1000x1000bb"));
         }
       }
     }catch(e){}
+    if(!blob){
+      try{
+        var dj=await jsonp("https://api.deezer.com/search?q="+term+"&limit=8");
+        var dd=(dj&&dj.data)||[];
+        var t0=normS(r.title),a0=normS(r.artist);
+        for(var k2=0;k2<dd.length&&!blob;k2++){
+          var dt=normS(dd[k2].title),da=normS((dd[k2].artist&&dd[k2].artist.name)||"");
+          var hit=dt&&t0&&(dt===t0||dt.indexOf(t0)>=0||t0.indexOf(dt)>=0)&&(!a0||!da||da.indexOf(a0.slice(0,8))>=0||a0.indexOf(da.slice(0,8))>=0);
+          if(hit){
+            var cu=(dd[k2].album&&(dd[k2].album.cover_xl||dd[k2].album.cover_big))||"";
+            if(cu){blob=await blobFrom(cu);if(!blob)r.rurl=cu;}
+          }
+        }
+      }catch(e){}
+    }
     if(!blob){
       try{
         var mq=encodeURIComponent('recording:"'+r.title+'" AND artist:"'+(r.artist||"")+'"');
@@ -1505,7 +1572,9 @@ async function artFor(id){
     }
   }
   if(blob){
-    r.cover=blob;delete r.pgen;delete r.poster;setCoverUrls(r);await DB.put(r);
+    r.cover=blob;delete r.pgen;delete r.poster;delete r.rurl;setCoverUrls(r);await DB.put(r);
+  }else if(r.rurl){
+    delete r.pgen;delete r.poster;setCoverUrls(r);await DB.put(r);
   }else if(!r.cover){
     var p=genPoster(r);
     if(p){r.poster=p;r.pgen=1;setCoverUrls(r,true);await DB.put(r);}
@@ -1519,6 +1588,7 @@ function setCoverUrls(r,fromData){
   }catch(e){}
   if(fromData){r._th=r.poster;r._ms=r.poster;}
   else{try{r._th=URL.createObjectURL(r.cover);r._ms=r._th;}catch(e){r._th=r._ms="";}}
+  if(!r._th&&r.rurl){r._th=r.rurl;r._ms=r.rurl;}
 }
 function genPoster(r){
   try{
@@ -2029,6 +2099,24 @@ $("carseekr").addEventListener("change",function(){
   carSeekDrag=false;carSeekUI();
 });
 void carSeekDrag;
+/* ---------- v16: fix posters ---------- */
+var ARTFIX=false;
+$("artbtn").addEventListener("click",async function(){
+  if(ARTFIX)return;
+  if(!LIB.length){toast("Library is empty — scan or add songs first");return;}
+  ARTFIX=true;$("artbtn").disabled=true;
+  var got=0;
+  for(var i=0;i<LIB.length;i++){
+    var r=LIB[i];
+    var had=!!(r.cover||r.poster||r.rurl);
+    delete r._rt;
+    toast("Finding posters "+(i+1)+"/"+LIB.length+" …");
+    try{await artFor(r.id);}catch(e){}
+    if(!had&&(r.cover||r.poster||r.rurl))got++;
+  }
+  ARTFIX=false;$("artbtn").disabled=false;
+  toast(got?("Posters updated — "+got+" new found"):"Poster scan done — library already complete");
+});
 /* ---------- v13: sort handler ---------- */
 $("sortbtn").addEventListener("click",function(){
   SORT=SORTS[(SORTS.indexOf(SORT)+1)%SORTS.length];
@@ -2276,7 +2364,8 @@ function hydrateThumbs(){
     s.innerHTML=iconSVG(s.getAttribute("data-fx")||"music");
   });
   if(!lsGet("azzm_mid14",0)){lsSet("azzm_mid14",1);lsSet("azzm_theme","midnight");}
-  var th=lsGet("azzm_theme","midnight");
+  if(!lsGet("azzm_wave16",0)){lsSet("azzm_wave16",1);lsSet("azzm_theme","wave");}
+  var th=lsGet("azzm_theme","wave");
   if(lsGet("azzm_dark",0))document.body.classList.add("dark");
   applyTheme(th);applyDM();
   try{$("dirin").webkitdirectory=true;}catch(e){}
@@ -2309,6 +2398,7 @@ window.AZZM={parse:parseTags,ingest:ingestFiles,lyricsFor:lyricsFor,artFor:artFo
   playlists:function(){return PLISTS;},plCreate:createPL,plAdd:plAddTo,plOpenPop:openPLPop,plClosePop:closePLPop,
   sort:function(){return SORT;},setSort:function(v){SORT=v;lsSet("azzm_sort",v);renderSort();renderList();},
   openCar:openCar,closeCar:closeCar,carOpen:function(){return !$("carmode").hidden;},
+  artFor:artFor,jsonp:jsonp,
   plCur:curPL,plRenderChips:renderChips,
   lyricSearch:lyricSearch,applyLyrics:applyLyrics,searchLyrics:searchLyrics,
   contribs:contribs,azzDB:azzDB,detectScript:detectScript,translateFor:translateFor,
