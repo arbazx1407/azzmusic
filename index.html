@@ -28,19 +28,19 @@ body[data-theme=paper]{--bg:#f2ede2;--s1:#f04a78;--s2:#7c6cf0;--card:#fffdf6;--c
 body.dark{--bg:#0e0e0e;--card:#1a1a1a;--card2:#202020;--ink:#f4f1e6;--ink2:#ddd8c9;--mut:#9a958a;--bdc:var(--acc);--shc:var(--acc);--line:rgba(255,217,28,.22);--line2:var(--acc);--tbg:#000;--tink:var(--acc);--tbrd:var(--acc)}
 /* ---- v16: WAVE · blue-notes artwork skin (default) ---- */
 body[data-theme=wave]{
-  --bg:#e9eaf1;--s1:#12b0b0;--s2:#38bdf8;
-  --card:#ffffff;--card2:#ffffff;
-  --ink:#23262b;--ink2:#3a3f46;--mut:#707684;
+  --bg:#0a1120;--s1:#22d3ee;--s2:#ff2f92;
+  --card:#101b31;--card2:#0d1728;
+  --ink:#eaf6ff;--ink2:#c9def2;--mut:#8296b4;
   --acc:#22d3ee;--acc-ink:#04303a;
-  --bdc:#26262a;--shc:#12b0b0;
-  --line:#d8dae3;--line2:#26262a;
-  --tbg:#26262a;--tink:#ffd91c;--tbrd:#26262a;
-  --sh:5px 5px 0 rgba(18,176,176,.32);--sh2:4px 4px 0 rgba(34,211,238,.42);--sh3:3px 3px 0 rgba(38,38,42,.16);
-  --pat:rgba(255,255,255,.8);
-  background:#e9eaf1;
+  --bdc:#05070d;--shc:#05070d;
+  --line:#1e2d49;--line2:#22d3ee;
+  --tbg:#ffd21f;--tink:#111;--tbrd:#111;
+  --sh:6px 6px 0 #05070d,0 0 24px rgba(34,211,238,.12);--sh2:5px 5px 0 #05070d,0 0 18px rgba(34,211,238,.10);--sh3:3px 3px 0 #05070d;
+  --pat:rgba(120,180,255,.10);
+  background:#0a1120;
 }
-body[data-theme=wave] #bgpat{background-image:radial-gradient(circle,rgba(255,255,255,.95) 3px,transparent 3.7px);background-size:36px 36px;opacity:1}
-body[data-theme=wave]::before{background:radial-gradient(circle,rgba(18,176,176,.16),transparent 70%);filter:blur(30px);opacity:.5}
+body[data-theme=wave] #bgpat{background-image:linear-gradient(rgba(120,180,255,.06) 1px,transparent 1px),linear-gradient(90deg,rgba(120,180,255,.06) 1px,transparent 1px);background-size:34px 34px;opacity:1}
+body[data-theme=wave]::before{background:radial-gradient(circle,rgba(34,211,238,.13),transparent 70%);filter:blur(30px);opacity:.6}
 body[data-theme=wave]::after{opacity:0}
 body[data-theme=wave] header{background:rgba(255,255,255,.94);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-bottom:2px solid #26262a}
 body[data-theme=wave] .row,body[data-theme=wave] .card,body[data-theme=wave] .seek,body[data-theme=wave] .eqpanel,
@@ -581,6 +581,76 @@ body.playing .artwrap::after{content:"";position:absolute;inset:0;z-index:4;poin
   background:repeating-linear-gradient(0deg,transparent 0 12px,rgba(34,211,238,.16) 12px 14px,transparent 14px 26px,rgba(255,47,146,.14) 26px 28px);
   mix-blend-mode:screen;animation:glitchslide 2.4s steps(6) infinite}
 @keyframes glitchslide{0%{transform:translateX(0)}30%{transform:translateX(-3px)}55%{transform:translateX(2px)}80%{transform:translateX(-1px)}100%{transform:translateX(0)}}
+/* --- v28 NEO-RETRO TOTAL RESKIN --- */
+main.wrap{position:relative;z-index:1}
+#bgwall{position:fixed;inset:0;z-index:0;pointer-events:none;display:grid;grid-template-columns:repeat(5,1fr);gap:7px;padding:10px;align-content:start}
+#bgwall i{height:15px;border-radius:8px;opacity:.09}
+#bgwall i:nth-child(3n){animation:bwp 7s ease-in-out infinite alternate}
+#bgwall i:nth-child(4n){animation:bwp 9s 1.4s ease-in-out infinite alternate}
+@keyframes bwp{to{opacity:.2}}
+.bgg{position:fixed;z-index:0;pointer-events:none;width:150px;height:150px;opacity:.5}
+.g1{top:70px;right:-30px;animation:gspin 46s linear infinite}
+.g2{bottom:130px;left:-34px;animation:gspin 60s linear infinite reverse}
+@keyframes gspin{to{transform:rotate(360deg)}}
+.climb{position:relative;display:flex;justify-content:space-between;align-items:center;gap:12px;
+  margin:8px 2px 16px;padding:15px 18px;background:var(--cl,#ff9a3d);border:3px solid #05070d;
+  box-shadow:9px 9px 0 #05070d;transform:rotate(-1.6deg)}
+.climb::after{content:"";position:absolute;left:-3px;right:-3px;bottom:-10px;height:6px;
+  background:repeating-linear-gradient(90deg,#05070d 0 10px,transparent 10px 16px)}
+.cltxt{min-width:0}
+.cltxt b{display:block;font:900 25px/1.05 var(--f);color:#05070d;text-transform:uppercase;letter-spacing:-.02em;
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cltxt i{display:block;font:800 9.5px var(--fm);font-style:normal;color:rgba(5,7,13,.72);letter-spacing:.1em;margin-top:5px}
+.clpct{flex:none;font:900 40px/1 var(--f);color:#05070d;text-shadow:3px 3px 0 rgba(255,255,255,.4)}
+@media(max-width:430px){.cltxt b{font-size:19px}.clpct{font-size:30px}}
+.huddiv{height:26px;margin:2px 0 10px}
+.huddiv::before,.huddiv::after{content:none}
+.huddiv svg{width:100%;height:100%;display:block}
+#statcard,.eqpanel,.pcard{position:relative;clip-path:polygon(0 14px,14px 0,calc(100% - 14px) 0,100% 14px,100% calc(100% - 14px),calc(100% - 14px) 100%,14px 100%,0 calc(100% - 14px));padding-top:28px}
+#statcard{--tab:#ffd21f}.eqpanel{--tab:#3ddc84}.pcard{--tab:#22d3ee}
+#statcard::before,.eqpanel::before,.pcard::before{content:attr(data-tab);position:absolute;top:0;left:16px;
+  background:var(--tab);color:#05070d;font:900 8.5px var(--fm);letter-spacing:.22em;padding:5px 16px 4px 10px;
+  clip-path:polygon(0 0,100% 0,calc(100% - 10px) 100%,0 100%)}
+#statcard::after,.eqpanel::after,.pcard::after{content:"";position:absolute;top:5px;right:12px;width:56px;height:8px;
+  background:repeating-linear-gradient(90deg,var(--tab) 0 4px,transparent 4px 8px);opacity:.85}
+.hudbar{position:relative}
+.hudtop{display:flex;align-items:center;gap:8px}
+.hudstat{font:900 8.5px var(--fm);letter-spacing:.22em;color:#8296b4;white-space:nowrap}
+.hudline{flex:1;height:2px;background:linear-gradient(90deg,transparent,#22d3ee,transparent);opacity:.5}
+#hudbar[data-st="normal"] .hudstat{color:#eaf6ff}
+#hudbar[data-st="synch"] .hudstat{color:#22d3ee;text-shadow:0 0 8px rgba(34,211,238,.7)}
+#hudbar[data-st="increased"] .hudstat{color:#3ddc84;text-shadow:0 0 8px rgba(61,220,132,.7)}
+#hudbar[data-st="available"] .hudstat{color:#ffd21f;text-shadow:0 0 8px rgba(255,210,31,.7)}
+#hudbar[data-st="active"] .hudstat,#hudbar[data-st="vulnerable"] .hudstat{color:#ff2f92;text-shadow:0 0 10px rgba(255,47,146,.9)}
+#hudbar[data-st="active"] .hudseg i.on{background:linear-gradient(90deg,#ff2f92,#ffd21f);box-shadow:0 0 9px rgba(255,47,146,.7)}
+#hudbar[data-st="vulnerable"] .hudseg i.on{background:linear-gradient(90deg,#f43f5e,#ff6b35)}
+.hudwave{position:absolute;left:50%;top:12px;transform:translateX(-50%);width:64px;height:15px;color:#ff2f92;
+  filter:drop-shadow(0 0 5px rgba(255,47,146,.7));pointer-events:none}
+.hudwave svg{width:100%;height:100%;fill:currentColor}
+body:not(.playing) .hudwave{opacity:.22}
+body.playing .hudwave svg{animation:wvp 1s ease-in-out infinite alternate}
+.wv{display:inline-flex;width:30px;height:12px;margin-left:6px;vertical-align:-1px;color:var(--acc)}
+.wv svg{width:100%;height:100%;fill:currentColor;animation:wvp 1s ease-in-out infinite alternate}
+@keyframes wvp{from{transform:scaleY(.5)}to{transform:scaleY(1)}}
+.castop{display:flex;justify-content:space-between;align-items:center;font:900 7px var(--fm);color:rgba(5,7,13,.72);letter-spacing:.18em}
+.caside{border:1.5px solid rgba(5,7,13,.72);border-radius:3px;padding:0 4px;line-height:1.5}
+.scr{position:absolute;width:5px;height:5px;border-radius:50%;background:#05070d;opacity:.5}
+.scr.s1{left:4px;top:4px}.scr.s2{right:4px;top:4px}.scr.s3{left:4px;bottom:4px}.scr.s4{right:4px;bottom:4px}
+.cas{padding:9px 9px 8px}
+.toast{background:#ffd21f;color:#111;border:2.5px solid #111;border-radius:3px;clip-path:none;
+  padding:10px 18px;box-shadow:6px 6px 0 rgba(5,7,13,.5);outline:2px dashed rgba(34,211,238,.7);outline-offset:5px;
+  transform:translate(-50%,14px) rotate(-1.5deg)}
+.toast.show{opacity:1;transform:translate(-50%,0) rotate(-1.5deg)}
+.toast::before{content:"";position:absolute;z-index:-1;left:auto;bottom:auto;top:-9px;right:-11px;width:52%;height:100%;
+  background:#12b0b0;border:2.5px solid #111;transform:rotate(2.6deg);opacity:1}
+.toast::after{content:"";position:absolute;left:16px;bottom:-13px;width:24px;height:14px;background:#ffd21f;
+  clip-path:polygon(0 0,100% 0,22% 100%)}
+.acard{background:var(--card);border-color:#05070d}
+.aph,.thph{background:#0d1728;color:#8296b4}
+.vbtn{background:var(--card);color:var(--ink);border-color:#05070d;box-shadow:2px 2px 0 #05070d}
+.srch input,.tbar input,input[type=text],input[type=search]{background:var(--card2);color:var(--ink)}
+.caslab,.casx{background:#f7f3e8}
+.reel{background:#f7f3e8}
 body[data-theme=wave] .btn.pri,body[data-theme=wave] .pbtn,body[data-theme=wave] .big,
 body[data-theme=wave] .aplay,body[data-theme=wave] #fdown,body[data-theme=wave] .bni.on{box-shadow:3px 3px 0 rgba(38,38,42,.32),0 0 14px rgba(34,211,238,.6)}
 body[data-theme=wave] .wplay{box-shadow:3.5px 3.5px 0 rgba(38,38,42,.4),0 0 22px rgba(34,211,238,.8)}
@@ -678,6 +748,8 @@ main.wrap{padding-bottom:138px}
 </head>
 <body data-theme="citrus">
 <div id="bgpat"></div>
+<div id="bgwall" aria-hidden="true"></div>
+<div id="bgglitch" aria-hidden="true"></div>
 <div id="bgfx">
   <span class="fx fx1" data-fx="music"></span><span class="fx fx2" data-fx="disc"></span>
   <span class="fx fx3" data-fx="mic"></span><span class="fx fx4" data-fx="wave"></span>
@@ -719,11 +791,11 @@ main.wrap{padding-bottom:138px}
 <input id="dirin" type="file" multiple hidden>
 <main class="wrap">
   <div class="huddiv" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
-  <div class="hero" id="hero">
-    <h1>Listening Everyday</h1>
-    <p id="herosub">Your device library · private &amp; offline</p>
+  <div class="climb" id="hero">
+    <span class="cltxt"><b id="cltitle">LISTENING EVERYDAY</b><i id="herosub">Your device library · private &amp; offline</i></span>
+    <span class="clpct" id="clpct">0%</span>
   </div>
-  <div class="card" id="statcard" hidden>
+  <div class="card" id="statcard" data-tab="DATA // WEEK" hidden>
     <div class="btitle"><span id="stic"></span>THIS WEEK<span class="dtiles"><span class="dtlbl">LISTENED</span><span class="dtile" id="tottile">0m</span></span></div>
     <div class="cbrow" id="cbrow"></div>
   </div>
@@ -782,7 +854,7 @@ main.wrap{padding-bottom:138px}
     <div class="huddiv" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
     <div class="fartist" id="fartist">—</div>
     <div style="text-align:center;margin:-8px 0 14px"><button class="chip" id="flyrchip" type="button"></button></div>
-    <div class="pcard">
+    <div class="pcard" data-tab="CLOUD // PLAYER">
       <div class="wrow"><span id="tcur">0:00</span><div class="pwave" id="pwave" aria-hidden="true"></div><span id="tdur">0:00</span></div>
       <div class="seek slim"><input id="seek" type="range" min="0" max="1000" value="0" step="1" aria-label="Seek"></div>
       <div class="ctrls">
@@ -794,6 +866,8 @@ main.wrap{padding-bottom:138px}
       </div>
       <div class="vrow"><span class="vlbl">SPEAKER</span><input id="pvol" type="range" min="0" max="100" value="100" step="1" aria-label="Volume"><span id="pvolpct">100%</span></div>
       <div class="hudbar" id="hudbar">
+        <span class="hudtop"><span class="hudstat" id="hudstat">DEFAULT</span><span class="hudline"></span></span>
+        <span class="hudwave" id="hudwave"></span>
         <span class="hudseg" id="hudseg"></span>
         <span class="hudchips">
           <button class="hchip hb" id="hboost" type="button">BOOST</button>
@@ -813,7 +887,7 @@ main.wrap{padding-bottom:138px}
       <button class="gbtn" id="fvolw" type="button" aria-label="Mute"></button>
       <button class="gbtn" id="fcar" type="button" aria-label="Car mode"></button>
     </div>
-    <div class="eqpanel" id="eqpanel" hidden>
+    <div class="eqpanel" id="eqpanel" data-tab="SCANNING // EQ" hidden>
       <div class="eqpre" id="eqpre"></div>
       <div id="eqrows"></div>
     </div>
@@ -1121,16 +1195,18 @@ function rowHTML(r,on,left,tools){
   return '<button class="row'+(on?" on":"")+'" type="button" data-play="'+r.id+'">'+
     (left||'<span class="qn"></span>')+
     (r._th?'<img class="th" src="'+r._th+'" alt="">':'<span class="thph">'+iconSVG("music")+"</span>")+
-    '<span class="rmid"><span class="rt">'+(r.fav?'<span style="color:var(--s1);display:inline-flex;vertical-align:-2px;width:13px">'+iconSVG("heart")+"</span>":"")+esc(r.title)+(on&&PLAYING?'<span class="eq"><i></i><i></i><i></i></span>':"")+"</span>"+
+    '<span class="rmid"><span class="rt">'+(r.fav?'<span style="color:var(--s1);display:inline-flex;vertical-align:-2px;width:13px">'+iconSVG("heart")+"</span>":"")+esc(r.title)+(on&&PLAYING?'<span class="wv">'+wvSVG(r.id)+"</span>":"")+"</span>"+
     '<span class="ra">'+esc(r.artist||"Unknown artist")+"</span></span>"+
     '<span class="rd">'+fmt(r.dur)+"</span>"+'<span class="rts">'+tools+"</span></button>";
 }
-var VIEWM=lsGet("azzm_view","list");
+var VIEWM=lsGet("azzm_view","grid");
 var CASPAL=["#ff2f92","#ffd21f","#22d3ee","#7c4dff","#3ddc84","#ff6b35","#4d7cfe","#f43f5e"];
 function casColor(id){var h=0,sid=String(id);for(var i=0;i<sid.length;i++)h=(h*31+sid.charCodeAt(i))>>>0;return CASPAL[h%CASPAL.length];}
 function casHTML(r,on){
   var c=casColor(r.id);
   return '<button class="cas'+(on?" on":"")+'" type="button" data-play="'+r.id+'" style="--cc:'+c+'">'+
+    '<span class="scr s1"></span><span class="scr s2"></span><span class="scr s3"></span><span class="scr s4"></span>'+
+    '<span class="castop"><span class="casbrand">AZZ AUDIO · C60</span><span class="caside">A</span></span>'+
     '<span class="caslab"><span class="cast1">'+esc(r.title)+'</span><span class="cast2">'+esc(r.artist||"Unknown artist")+"</span></span>"+
     '<span class="caswin"><span class="reel r1"></span><span class="tape"></span><span class="reel r2"></span></span>'+
     '<span class="casft"><span class="casno">'+fmt(r.dur)+'</span><span class="casx">'+(r._th?'<img src="'+r._th+'" alt="">':iconSVG("music"))+"</span></span></button>";
@@ -2491,17 +2567,64 @@ function buildWave(){
   var hs=$("hudseg");if(hs){var hh="";for(var k=0;k<14;k++)hh+="<i></i>";hs.innerHTML=hh;}
   waveTick();
 }
+function wvSVG(seed){
+  var h=0,sd=String(seed);for(var i=0;i<sd.length;i++)h=(h*31+sd.charCodeAt(i))>>>0;
+  var r="<svg viewBox=\"0 0 48 14\" preserveAspectRatio=\"none\" aria-hidden=\"true\">";
+  for(var b=0;b<24;b++){h=(h*1103515245+12345)>>>0;var hh=2+(h>>>13)%5;
+    r+="<rect x=\""+(b*2)+"\" y=\""+(7-hh)+"\" width=\"1.5\" height=\""+(hh*2)+"\" rx=\"0.6\"/>";}
+  return r+"</svg>";
+}
+function divSVG(v){
+  var d="<svg viewBox=\"0 0 600 26\" preserveAspectRatio=\"none\" aria-hidden=\"true\">";
+  var c1=v?"#e879f9":"#22d3ee",c2=v?"#ffd21f":"#3ddc84";
+  d+="<polygon points=\"0,12 90,12 110,4 210,4 226,12 374,12 390,4 490,4 510,12 600,12 600,14 510,14 490,22 390,22 374,14 226,14 210,22 110,22 90,14 0,14\" fill=\""+c1+"\" opacity=\".85\"/>";
+  d+="<rect x=\"252\" y=\"8\" width=\"96\" height=\"10\" fill=\""+c2+"\"/>";
+  d+="<rect x=\"262\" y=\"10.5\" width=\"76\" height=\"5\" fill=\"#0a1120\"/>";
+  for(var i=0;i<7;i++)d+="<circle cx=\""+(272+i*9)+"\" cy=\"13\" r=\"1.5\" fill=\""+c2+"\"/>";
+  d+="<rect x=\"120\" y=\"20\" width=\"44\" height=\"2.5\" fill=\""+c1+"\"/><rect x=\"436\" y=\"3.5\" width=\"44\" height=\"2.5\" fill=\""+c1+"\"/>";
+  d+="<polygon points=\"150,8 158,8 154,12\" fill=\""+c2+"\"/><polygon points=\"450,18 442,18 446,14\" fill=\""+c2+"\"/>";
+  return d+"</svg>";
+}
+function buildBG(){
+  var w=$("bgwall");
+  if(w){var PAL=["#ff2f92","#ffd21f","#22d3ee","#7c4dff","#3ddc84","#ff6b35","#4d7cfe","#f43f5e","#12b0b0","#f97316","#a3e635","#e879f9"],h="";
+    for(var i=0;i<70;i++){var a=PAL[(i*5+3)%PAL.length],b=PAL[(i*7+1)%PAL.length];
+      h+="<i style=\"background:linear-gradient(90deg,"+a+","+b+")\"></i>";}
+    w.innerHTML=h;}
+  var g=$("bgglitch");
+  if(g)g.innerHTML='<svg class="bgg g1" viewBox="0 0 100 100"><polygon points="50,4 92,40 74,92 20,86 8,34" fill="rgba(255,47,146,.14)" stroke="rgba(255,47,146,.5)" stroke-width="2"/><rect x="18" y="30" width="70" height="4" fill="rgba(255,210,31,.45)"/><rect x="30" y="58" width="60" height="4" fill="rgba(34,211,238,.45)"/></svg>'+
+    '<svg class="bgg g2" viewBox="0 0 100 100"><polygon points="50,6 90,50 50,94 10,50" fill="rgba(34,211,238,.12)" stroke="rgba(34,211,238,.45)" stroke-width="2"/><rect x="22" y="44" width="56" height="4" fill="rgba(255,47,146,.45)"/></svg>';
+}
+function buildDivs(){
+  var ds=document.querySelectorAll(".huddiv");
+  for(var i=0;i<ds.length;i++)ds[i].innerHTML=divSVG(i%2);
+  var hw=$("hudwave");if(hw)hw.innerHTML=wvSVG("azz-hud");
+}
+function climbTick(){
+  var el=$("hero");if(!el||!el.classList.contains("climb"))return;
+  var d=au.duration||0,p=d?Math.min(1,au.currentTime/d):0;
+  var pc=$("clpct");if(pc)pc.textContent=Math.round(p*100)+"%";
+  var r=null;for(var i=0;i<LIB.length;i++)if(LIB[i].id===CUR){r=LIB[i];break;}
+  var tt=$("cltitle");if(tt)tt.textContent=(r?r.title:"LISTENING EVERYDAY").toUpperCase().slice(0,30);
+  el.style.setProperty("--cl",ENHON&&PLAYING?"#ff2f92":PLAYING?"#22d3ee":"#ff9a3d");
+}
 function hudState(){
   $("hboost").classList.toggle("on",!!ENHON);
   $("hshift").classList.toggle("on",SPDS[SPDI]!==1);
   $("hshield").classList.toggle("on",!!SLEEP);
   $("hstrike").classList.toggle("on",EQG.some(function(g){return !!g;}));
   $("hudod").hidden=!ENHON;
+  var st=!ENHON&&!PLAYING?"default":(SLEEP&&ENHON?"vulnerable":ENHON&&PLAYING?"active":ENHON?"available":EQG.some(function(g){return !!g;})?"increased":SPDS[SPDI]!==1?"synch":PLAYING?"normal":"default");
+  var lab={default:"DEFAULT",synch:"ECHO SYNCHING",normal:"NORMAL GENERATION",increased:"INCREASED GENERATION",available:"OVERDRIVE AVAILABLE",active:"OVERDRIVE ACTIVE",vulnerable:"OVERDRIVE VULNERABLE"}[st];
+  var hs2=$("hudstat");if(hs2)hs2.textContent=lab;
+  $("hudbar").setAttribute("data-st",st);
+  climbTick();
 }
 function waveTick(){
   var el=$("pwave");if(!el||!WAVEB)return;
   var d=au.duration||0,p=d?au.currentTime/d:0;
   var on=Math.round(p*WAVEB);
+  climbTick();
   if(on===WAVEON)return;
   var kids=el.children;
   var hs=$("hudseg");
@@ -2749,6 +2872,7 @@ $("viewbtn").addEventListener("click",function(){
   toast(VIEWM==="grid"?"Cassette wall on":"List view on");
 });
 syncViewBtn();
+buildBG();buildDivs();climbTick();
 $("tabs").addEventListener("click",function(e){
   var b=e.target.closest?e.target.closest("[data-srt]"):null;if(!b)return;
   var v=b.getAttribute("data-srt");

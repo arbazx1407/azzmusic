@@ -98,6 +98,7 @@ setTimeout(async () => {
   ok(w.AZZM.lib().length === 2, 'two tracks in library');
   const dup = await w.AZZM.ingest([new w.File([ab1], 'x.mp3', { type: 'audio/mpeg' })], false);
   ok(dup === 0, 'duplicate fingerprint skipped');
+  w.AZZM.setView('list'); await new Promise(r => setTimeout(r, 50));
   const id1 = w.AZZM.lib().find(t => t.title === 'Night Drive').id;
   const id2 = w.AZZM.lib().find(t => t.title === 'Third Track').id;
 
@@ -238,6 +239,8 @@ setTimeout(async () => {
   w.AZZM.setRep(0);
   ok(!q('#mini').hidden, 'mini dock visible');
   ok(q('#mini').classList.contains('mini'), 'dock-style mini player');
+
+  w.AZZM.setView('list'); await new Promise(r => setTimeout(r, 50));
 
   /* F · search + delete + themes */
   const qi = q('#q');
@@ -569,7 +572,7 @@ setTimeout(async () => {
   ok(/body\[data-theme=wave\]\{/.test(html), 'wave theme block exists');
   ok(!/bg-feathers\.jpg/.test(html), 'feathers artwork retired for sticker paper skin');
   ok(!/bg-notes\.jpg/.test(html), 'old notes artwork fully replaced');
-  ok(/body\[data-theme=wave\] #bgpat\{background-image:radial-gradient\(circle,rgba\(255,255,255,\.95\) 3px,transparent 3\.7px\)/.test(html), 'paper dot pattern — flat, no banding stripes');
+  ok(/body\[data-theme=wave\] #bgpat\{background-image:linear-gradient\(rgba\(120,180,255,\.06\) 1px,transparent 1px\)/.test(html), 'navy grid pattern behind capsule wall');
   ok(/body\[data-theme=wave\] \.row,[^}]*\.mini\{background:#fff;border:2px solid #26262a/.test(html), 'sticker mini player card');
   ok(!!q('#artbtn'), 'posters button in toolbar');
   ok(q('#artbtn').textContent.includes('Posters'), 'posters button labeled');
@@ -612,11 +615,28 @@ setTimeout(async () => {
   ok(/Posters|poster/i.test(q('#toast').textContent), 'posters button runs library scan with progress toast');
 
 
+  /* WH · v28 neo-retro reskin */
+  ok(/--bg:#0a1120/.test(html), 'default skin is dark navy retro');
+  ok(qa('#bgwall i').length === 70, 'background capsule wall built (70 strips)');
+  ok(qa('#bgglitch svg').length === 2, 'glitch polygon decor in background');
+  ok(!!q('#hero.climb') && !!q('#clpct') && !!q('#cltitle'), 'CLIMB-style angled hero banner');
+  ok(qa('.huddiv svg').length === 2, 'sci-fi SVG dividers rendered');
+  ok(q('#statcard').getAttribute('data-tab') === 'DATA // WEEK' && q('.pcard').getAttribute('data-tab') === 'CLOUD // PLAYER', 'HUD panel header tabs');
+  ok(/clip-path:polygon\(0 14px,14px 0/.test(html), 'panels get clipped octagon corners');
+  ok(q('#hudstat').textContent === 'DEFAULT' || q('#hudstat').textContent.length > 3, 'echo-system status label live');
+  ok(!!q('#hudwave svg'), 'center waveform in echo bar');
+  ok(q('#hudbar').getAttribute('data-st') !== null, 'echo bar state attribute set');
+  w.AZZM.setView('grid');
+  await wait(60);
+  ok(qa('.cas .scr').length >= 4 && !!q('.cas .castop .casbrand'), 'cassette cards v2 with screws + brand strip');
+  w.AZZM.setView('list');
+  await wait(60);
+
   /* WH · v27 concept pack */
   ok(!!q('#viewbtn'), 'view toggle button in tabs row');
   ok(qa('.huddiv').length === 2, 'HUD dividers above hero and player title');
   ok(!!q('#hudbar') && !!q('#hboost') && !!q('#hshift') && !!q('#hshield') && !!q('#hstrike'), 'echo-system state chips in player');
-  ok(/clip-path:polygon\(0 0,100% 0,100% calc\(100% - 12px\)/.test(html), 'toast is an angular speech bubble');
+  ok(/\.toast\{background:#ffd21f[^}]*rotate\(-1\.5deg\)/.test(html) && /outline:2px dashed/.test(html), 'toast is a comic burst bubble (yellow+teal, dashed outline)');
   ok(/body\[data-theme=wave\] #statcard[^{]*\{clip-path:polygon\(0 12px,12px 0/.test(html), 'HUD clipped corners on stat card');
   ok(/WGL=\[\]/.test(html) && /glitchslide/.test(html) && /caspin/.test(html), 'glitch shapes + cassette reel spin wired');
 
@@ -783,7 +803,7 @@ setTimeout(async () => {
 
   /* G · assets */
   const sw = fs.readFileSync('/home/user/Azz_Music/sw.js', 'utf8');
-  ok(/azzmusic-v27/.test(sw), 'sw cache azzmusic-v27');
+  ok(/azzmusic-v28/.test(sw), 'sw cache azzmusic-v28');
   ['icon-32.png', 'icon-192.png', 'icon-512.png', 'icon-maskable-512.png'].forEach(f =>
     ok(fs.existsSync('/home/user/Azz_Music/' + f), 'icon: ' + f));
 
