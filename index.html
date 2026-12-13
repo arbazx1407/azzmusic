@@ -1969,11 +1969,25 @@ function probeDur(blob){
     }catch(e){res(0);}
   });
 }
+function stripJunkHead(s){
+  var out=String(s||"");
+  for(var p=0;p<3;p++){
+    var m=/^([a-z0-9]{8,})(?=[A-Za-z])/.exec(out);
+    if(!m)break;
+    var run=m[1],digs=(run.match(/\d/g)||[]).length,fi=run.search(/\d/);
+    if(fi<0||fi>3||digs<1)break;
+    if(!/^[A-Z]/.test(out.slice(run.length))&&digs<2)break;
+    out=out.slice(run.length);
+  }
+  return out;
+}
 function cleanTitle(t){
   var s=String(t||"").replace(/_/g," ").replace(/\s+/g," ").trim();
-  for(var g=0;g<3;g++){
+  for(var g=0;g<4;g++){
     s=s.replace(/^(?:[a-z0-9]{1,4}\s+)?[0-9a-f]{6,}\s*(?=[A-Za-z0-9])/i,"");
+    s=s.replace(/^(?:[0-9a-f]{4}\s+)+[0-9a-f]{4}\s*(?=[A-Za-z])/i,function(m){return /[a-f]/i.test(m)?"":m;});
     s=s.replace(/^\d{1,3}[\s.\-]+(?=\D)/,"");
+    s=stripJunkHead(s);
   }
   s=s.replace(/\s[0-9a-f]{7,}(?=[A-Za-z])/gi,"");
   if(s.split(" ").length>=3)s=s.replace(/\s(64|128|160|192|256|320|\d{3,4})$/,"");
@@ -3058,6 +3072,16 @@ function hydrateThumbs(){
   await DB.init();
   LIB=await DB.all();
   (function(){
+    if(lsGet("azzm_tclean2",0))return;
+    lsSet("azzm_tclean2",1);
+    var ch2=0;
+    LIB.forEach(function(r){
+      var nt2=cleanTitle(r.title);
+      if(nt2&&nt2!==r.title){r.title=nt2;ch2++;try{DB.put(r);}catch(e){}}
+    });
+    if(ch2){renderList();toast(ch2+" track name"+(ch2===1?"":"s")+" cleaned");}
+  })();
+  (function(){
     if(lsGet("azzm_tclean",0))return;
     lsSet("azzm_tclean",1);
     var ch=0;
@@ -3104,7 +3128,7 @@ window.AZZM={parse:parseTags,ingest:ingestFiles,lyricsFor:lyricsFor,artFor:artFo
   artFor:artFor,jsonp:jsonp,autoPosters:autoPosters,imgProxy:imgProxy,
   openWheel:openWheel,closeWheel:closeWheel,wheelOpen:function(){return WOPEN;},
   setWheelFull:function(v){if(v!==document.body.classList.contains("wfull"))toggleWheelFull();},
-  cleanTitle:cleanTitle,setView:function(v){VIEWM=v==="grid"?"grid":"list";lsSet("azzm_view",VIEWM);syncViewBtn();renderList();},view:function(){return VIEWM;},
+  cleanTitle:cleanTitle,stripJunkHead:stripJunkHead,setView:function(v){VIEWM=v==="grid"?"grid":"list";lsSet("azzm_view",VIEWM);syncViewBtn();renderList();},view:function(){return VIEWM;},
   wheelFull:function(){return document.body.classList.contains("wfull");},
   wheelTheta:function(){return WTH;},wheelFront:function(){return WFRONT;},wheelCount:function(){return WITEMS.length;},
   enh:function(){return ENHON;},setEnh:function(v){ENHON=!!v;lsSet("azzm_enh",ENHON?1:0);if(!AC)eqEnsure();applyEnh();renderFull();},

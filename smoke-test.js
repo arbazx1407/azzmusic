@@ -674,6 +674,10 @@ setTimeout(async () => {
   ok(/--acc:#22d3ee/.test(html) && html.indexOf('#f6a83c') === -1, 'orange replaced by sky-blue neon everywhere');
   ok(/0 0 14px rgba\(34,211,238,\.6\)/.test(html), 'neon glow on accent buttons');
   ok(w.AZZM.cleanTitle('dr 527d5afOne Name From Jailer 2 140') === 'One Name From Jailer 2', 'garbage id prefix + trailing tag stripped');
+  ok(w.AZZM.cleanTitle('03e4 402b 8a46Raga of Revenge') === 'Raga of Revenge', 'repeated 4-hex group prefix stripped');
+  ok(w.AZZM.cleanTitle('a9eflaakaaKesariya') === 'Kesariya', 'glued hash token stripped');
+  ok(w.AZZM.cleanTitle('iPhone15 Pro Max') === 'iPhone15 Pro Max', 'mixed-case model name kept');
+  ok(w.AZZM.cleanTitle('1947 Love Story') === '1947 Love Story', 'leading year kept');
   ok(w.AZZM.cleanTitle('01 - Song Name 320') === 'Song Name', 'leading number + bitrate stripped');
   ok(w.AZZM.cleanTitle('One Name From Jailer 2') === 'One Name From Jailer 2', 'clean titles untouched');
   ok(/var i2=0;i2<hits\.length&&!blob;i2\+\+/.test(html), 'title-only iTunes art pass');
