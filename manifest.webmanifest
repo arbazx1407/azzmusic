@@ -4,8 +4,8 @@
   "description": "Private offline music player with background playback and lock-screen controls.",
   "start_url": ".",
   "display": "standalone",
-  "background_color": "#0e0e10",
-  "theme_color": "#0e0e10",
+  "background_color": "#0a1120",
+  "theme_color": "#0a1120",
   "icons": [
     {"src": "icon-32.png", "sizes": "32x32", "type": "image/png"},
     {"src": "icon-192.png", "sizes": "192x192", "type": "image/png"},

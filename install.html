@@ -4,39 +4,61 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Azz Music — Android App (APK)</title>
-<meta name="theme-color" content="#0e0e10">
+<meta name="theme-color" content="#0a1120">
 <style>
   :root{
-    --bg:#0e0e10; --panel:#17171a; --line:#26262b; --fg:#f4f4f5; --mut:#a1a1aa;
-    --acc:#f5c518; --acc2:#7dd3fc; --ok:#4ade80;
+    --bg:#0a1120; --panel:#101b31; --panel2:#0d1728; --line:#1e2d49; --edge:#05070d;
+    --fg:#eaf6ff; --mut:#8296b4; --acc:#22d3ee; --acc2:#ff2f92; --yel:#ffd21f; --grn:#3ddc84;
+    --fm:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
   }
   *{box-sizing:border-box}
-  body{margin:0;background:var(--bg);color:var(--fg);
+  body{margin:0;background:var(--bg);color:var(--fg);position:relative;
     font:16px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
     -webkit-text-size-adjust:100%}
-  .wrap{max-width:680px;margin:0 auto;padding:28px 18px 60px}
+  body::before{content:"";position:fixed;inset:0;z-index:0;pointer-events:none;opacity:.10;
+    background:
+      repeating-linear-gradient(90deg,transparent 0 18px,rgba(120,180,255,.5) 18px 19px),
+      repeating-linear-gradient(0deg,transparent 0 18px,rgba(120,180,255,.5) 18px 19px)}
+  body::after{content:"";position:fixed;inset:0;z-index:60;pointer-events:none;opacity:.13;
+    background:repeating-linear-gradient(0deg,rgba(0,0,0,.6) 0 1px,transparent 1px 3px)}
+  .wrap{max-width:720px;margin:0 auto;padding:30px 18px 70px;position:relative;z-index:1}
   .top{display:flex;align-items:center;gap:16px}
-  .icon{width:74px;height:74px;border-radius:18px;border:1px solid var(--line);background:#000}
-  h1{margin:0;font-size:26px;letter-spacing:.2px}
-  .sub{margin:4px 0 0;color:var(--mut);font-size:14px}
-  .card{margin-top:22px;background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:20px}
-  .dl{display:block;width:100%;text-align:center;background:var(--acc);color:#151515;
-    font-weight:800;font-size:18px;letter-spacing:.4px;text-decoration:none;
-    padding:16px 18px;border-radius:14px}
-  .dl:active{transform:scale(.99)}
-  .meta{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
-  .chip{border:1px solid var(--line);border-radius:999px;padding:6px 11px;color:var(--mut);font-size:12.5px}
-  h2{font-size:15px;letter-spacing:1.2px;text-transform:uppercase;color:var(--mut);margin:26px 0 10px}
-  ol,ul{margin:0;padding-left:20px}
-  li{margin:7px 0}
-  .note{border-left:3px solid var(--acc2);background:#12181d;border-radius:0 12px 12px 0;
-    padding:12px 14px;color:#dbeafe;font-size:14px;margin-top:14px}
+  .icon{width:78px;height:78px;border:3px solid var(--edge);border-radius:14px;background:#05070d;
+    box-shadow:5px 5px 0 var(--edge),0 0 26px rgba(34,211,238,.45)}
+  h1{margin:0;font:900 30px/1 var(--fm);letter-spacing:.02em;text-transform:uppercase;
+    text-shadow:3px 3px 0 var(--edge),0 0 22px rgba(34,211,238,.55)}
+  .sub{margin:6px 0 0;color:var(--mut);font:800 11px var(--fm);letter-spacing:.22em;text-transform:uppercase}
+  .div{height:22px;margin:18px 0;position:relative}
+  .div svg{width:100%;height:100%;display:block}
+  .card{margin-top:20px;background:linear-gradient(180deg,var(--panel),var(--panel2));border:3px solid var(--edge);
+    padding:22px 20px;position:relative;box-shadow:7px 7px 0 var(--edge),0 0 30px rgba(34,211,238,.12);
+    clip-path:polygon(0 16px,16px 0,calc(100% - 16px) 0,100% 16px,100% calc(100% - 16px),calc(100% - 16px) 100%,16px 100%,0 calc(100% - 16px))}
+  .card::before{content:attr(data-tab);position:absolute;top:0;left:16px;background:var(--yel);color:#05070d;
+    font:900 9px var(--fm);letter-spacing:.24em;padding:5px 18px 4px 10px;clip-path:polygon(0 0,100% 0,calc(100% - 10px) 100%,0 100%)}
+  .card::after{content:"";position:absolute;top:5px;right:14px;width:58px;height:8px;
+    background:repeating-linear-gradient(90deg,var(--yel) 0 4px,transparent 4px 8px)}
+  .dl{display:block;width:100%;text-align:center;background:linear-gradient(135deg,var(--acc),#38bdf8);color:#04303a;
+    font:900 17px var(--fm);letter-spacing:.14em;text-decoration:none;text-transform:uppercase;
+    padding:17px 18px;border:3px solid var(--edge);box-shadow:6px 6px 0 var(--edge),0 0 26px rgba(34,211,238,.5);
+    clip-path:polygon(12px 0,100% 0,100% calc(100% - 12px),calc(100% - 12px) 100%,0 100%,0 12px)}
+  .dl:active{transform:translate(3px,3px);box-shadow:0 0 0 var(--edge)}
+  .meta{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+  .chip{border:2px solid var(--line);padding:6px 11px;color:var(--mut);font:800 10px var(--fm);letter-spacing:.12em;
+    text-transform:uppercase;clip-path:polygon(7px 0,100% 0,100% calc(100% - 7px),calc(100% - 7px) 100%,0 100%,0 7px);background:var(--panel2)}
+  h2{font:900 13px var(--fm);letter-spacing:.26em;text-transform:uppercase;color:var(--acc);margin:30px 0 12px;
+    text-shadow:0 0 12px rgba(34,211,238,.6)}
+  ol,ul{margin:0;padding-left:22px}
+  li{margin:8px 0}
+  .note{border-left:4px solid var(--acc2);background:#160b16;padding:13px 15px;color:#ffdce8;font-size:14px;margin-top:16px;
+    clip-path:polygon(0 0,100% 0,100% calc(100% - 10px),calc(100% - 10px) 100%,0 100%)}
   .grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
   @media(max-width:560px){.grid{grid-template-columns:1fr}}
-  .feat{background:#101013;border:1px solid var(--line);border-radius:12px;padding:11px 13px;font-size:14px;color:#e4e4e7}
-  a.plain{color:var(--acc2)}
-  .hash{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:11.5px;color:#71717a;word-break:break-all}
-  .foot{margin-top:26px;color:#71717a;font-size:12.5px;text-align:center}
+  .feat{background:var(--panel2);border:2px solid var(--line);padding:11px 13px;font-size:13.5px;color:#c9def2;
+    clip-path:polygon(0 0,calc(100% - 9px) 0,100% 9px,100% 100%,9px 100%,0 calc(100% - 9px))}
+  a.plain{color:var(--acc)}
+  .hash{font-family:var(--fm);font-size:11px;color:var(--mut);word-break:break-all;
+    border:2px dashed var(--line);padding:10px 12px;background:var(--panel2)}
+  .foot{margin-top:30px;color:var(--mut);font:800 10px var(--fm);letter-spacing:.2em;text-transform:uppercase;text-align:center}
 </style>
 </head>
 <body>
@@ -46,17 +68,19 @@
     <img class="icon" src="icon-512.png" alt="Azz Music icon">
     <div>
       <h1>Azz Music</h1>
-      <p class="sub">Android app &middot; offline player with lyrics</p>
+      <p class="sub">Android shell &middot; offline player + lyrics</p>
     </div>
   </div>
 
-  <div class="card">
+  <div class="div" aria-hidden="true"><svg viewBox="0 0 600 26" preserveAspectRatio="none"><polygon points="0,12 90,12 110,4 210,4 226,12 374,12 390,4 490,4 510,12 600,12 600,14 510,14 490,22 390,22 374,14 226,14 210,22 110,22 90,14 0,14" fill="#22d3ee" opacity=".85"/><rect x="252" y="8" width="96" height="10" fill="#ffd21f"/><rect x="262" y="10.5" width="76" height="5" fill="#0a1120"/></svg></div>
+
+  <div class="card" data-tab="CLOUD // DOWNLOAD">
     <a class="dl" href="AzzMusic.apk" download>DOWNLOAD APK</a>
     <div class="meta">
       <span class="chip">Version 11 · shell 12</span>
       <span class="chip">41 KB</span>
       <span class="chip">Android 7.0+ (API 24)</span>
-      <span class="chip">No ads &middot; No tracking</span>
+      <span class="chip">No ads · No tracking</span>
       <span class="chip">com.arbazx1407.azzmusic</span>
     </div>
     <div class="note">
@@ -83,20 +107,18 @@
     <div class="feat"><b>WRITE IN ENGLISH LETTERS</b> — Tamil, Telugu, Hindi and more, romanised offline</div>
     <div class="feat">Lyrics editor with LRC time stamps</div>
     <div class="feat">EQ, speed, sleep timer, favourites, stats</div>
-    <div class="feat"><b>NEW · Playlists</b> — create, add songs, reorder, rename, play all or shuffle</div>
-    <div class="feat"><b>NEW · Car Mode</b> — full-screen big controls for driving: huge play, volume, +30s, fav, shuffle</div>
-    <div class="feat"><b>NEW · Sort</b> — recent / title A–Z / artist A–Z, remembered between sessions</div>
-    <div class="feat"><b>NEW · Midnight UI</b> — radial blue-black theme with glass surfaces and glow accents (same yellow accent)</div>
-    <div class="feat"><b>NEW · Wave UI</b> — blue musical-notes artwork background with light glass surfaces</div>
-    <div class="feat"><b>NEW · Posters button</b> — one tap finds real cover art for every song (iTunes 1000px + Deezer + CoverArt)</div>
-    <div class="feat"><b>NEW · Auto posters</b> — original cover art applies itself to every song on open</div>
-    <div class="feat"><b>Sky-blue neon accent</b> — orange removed everywhere, neon sky-blue glow on play buttons &amp; wheel</div>
+    <div class="feat">Playlists — create, add songs, reorder, rename, play all or shuffle</div>
+    <div class="feat">Car Mode — full-screen big controls for driving</div>
+    <div class="feat"><b>NEO-RETRO UI</b> — dark navy skin, neon glow, capsule-strip background wall, CRT scanlines</div>
+    <div class="feat"><b>Cassette wall</b> — every song as a tape card with reels that spin while playing</div>
+    <div class="feat"><b>Echo System HUD</b> — BOOST / SHIFT / SHIELD / STRIKE chips + OVERDRIVE state bar</div>
+    <div class="feat"><b>CLIMB banner</b> — angled hero slab with live progress percentage</div>
+    <div class="feat"><b>HUD panels</b> — clipped octagon cards with DATA / SCANNING / CLOUD header tabs</div>
+    <div class="feat"><b>Posters button</b> — one tap finds real cover art for every song (iTunes 1000px + Deezer + CoverArt)</div>
+    <div class="feat"><b>Auto posters</b> — original cover art applies itself to every song on open</div>
     <div class="feat"><b>Clean track names</b> — hash/bitrate junk auto-stripped from titles so songs are easy to find</div>
-    <div class="feat"><b>Side wheel dock</b> — the spinning wheel lives on the main page side: spin it any time, expand for fullscreen</div>
-    <div class="feat"><b>Wheel auto-play</b> — spin the wheel and rest it on any song: it plays instantly, no play press needed</div>
-    <div class="feat"><b>Spin wheel selector</b> — sticker arc wheel holds every song: drag to spin, tap a card front, play from the wheel</div>
-    <div class="feat"><b>Sticker paper skin</b> — teal + amber cards on dotted paper, Overview/Songs/Album/Artist tabs, waveform card</div>
-    <div class="feat"><b>Posters downloaded &amp; saved</b> — artwork fetched through a proxy and stored on-device, no broken image links</div>
+    <div class="feat"><b>Side wheel dock</b> — spinning wheel on the main page side; wheel auto-plays the song it rests on</div>
+    <div class="feat"><b>Comic burst toasts</b> — yellow + teal angular speech bubbles for every message</div>
     <div class="feat"><b>Sound enhancer (optional)</b> — gentle clarity + volume, off by default for original clean audio</div>
   </div>
 

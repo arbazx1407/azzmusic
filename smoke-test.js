@@ -615,6 +615,17 @@ setTimeout(async () => {
   ok(/Posters|poster/i.test(q('#toast').textContent), 'posters button runs library scan with progress toast');
 
 
+  /* WH · v29 full face-lift */
+  ok(/body\[data-theme=citrus\]\{--bg:#161006/.test(html) && /body\[data-theme=paper\]\{--bg:#141210/.test(html), 'all colorways reborn as dark neon');
+  ok(/body::after\{[^}]*repeating-linear-gradient\(0deg,rgba\(0,0,0,\.6\) 0 1px/.test(html), 'CRT scanline overlay on whole app');
+  ok(/\.btn\{clip-path:polygon\(9px 0/.test(html) && /\.chip\{clip-path:polygon\(8px 0/.test(html), 'buttons and chips angular HUD-cut');
+  ok(/\.row\{[^}]*clip-path:polygon\(0 0,calc\(100% - 12px\) 0,100% 12px/.test(html), 'song rows ticket-cut');
+  ok(/\.bnav\{background:#05070d/.test(html) && /\.mini\{[^}]*clip-path:polygon\(0 0,100% 0,100% calc\(100% - 16px\)/.test(html), 'bottom nav + mini deck restyled');
+  ok(/\.tabs button\.on\{color:var\(--acc-ink\);background:var\(--acc\)/.test(html), 'active tab is a neon slab');
+  ok(/\.srch\{background:#050a14/.test(html), 'search is a dark console');
+  ok(/::selection\{background:var\(--acc\)/.test(html) && /::-webkit-scrollbar-thumb\{background:var\(--line2\)/.test(html), 'scrollbars + selection neon');
+  ok(/\.wheelmode\{background:radial-gradient\(circle at 50% 45%,#0d1526/.test(html), 'wheel dock is a neon turbine chamber');
+
   /* WH · v28 neo-retro reskin */
   ok(/--bg:#0a1120/.test(html), 'default skin is dark navy retro');
   ok(qa('#bgwall i').length === 70, 'background capsule wall built (70 strips)');
@@ -803,7 +814,7 @@ setTimeout(async () => {
 
   /* G · assets */
   const sw = fs.readFileSync('/home/user/Azz_Music/sw.js', 'utf8');
-  ok(/azzmusic-v28/.test(sw), 'sw cache azzmusic-v28');
+  ok(/azzmusic-v29/.test(sw), 'sw cache azzmusic-v29');
   ['icon-32.png', 'icon-192.png', 'icon-512.png', 'icon-maskable-512.png'].forEach(f =>
     ok(fs.existsSync('/home/user/Azz_Music/' + f), 'icon: ' + f));
 
