@@ -612,6 +612,19 @@ setTimeout(async () => {
   ok(/Posters|poster/i.test(q('#toast').textContent), 'posters button runs library scan with progress toast');
 
 
+  /* WH · v26 space management */
+  ok(/grid-template-columns:auto 50px 1fr auto auto/.test(html), 'row grid keeps every control on one line');
+  ok(!!q('#list .row .rts'), 'row tools wrapped in one flex cell');
+  ok(/\.rts\{display:flex;gap:7px/.test(html), 'tools cell styled');
+  ok(/lsSet\("azzm_dock2"/.test(html), 'dock preference v2 (wide-aware default)');
+  w.AZZM.openWheel();
+  await wait(60);
+  q('#hero').dispatchEvent(new w.MouseEvent('pointerdown', { bubbles: true }));
+  await wait(60);
+  ok(w.AZZM.wheelOpen() === false, 'tap outside closes the wheel drawer on phones');
+  w.AZZM.openWheel();
+  await wait(60);
+
   /* WH · v25 menu rail */
   ok(/@media \(min-width:960px\)\{/.test(html), 'wide-screen breakpoint for the menu rail');
   ok(/body:not\(\.wfull\) header\{position:fixed;top:0;bottom:0;left:0;width:252px/.test(html), 'main menu becomes fixed left rail on wide screens');
@@ -674,8 +687,8 @@ setTimeout(async () => {
   await wait(60);
   ok(w.AZZM.wheelOpen() === false, 'bottom nav disc toggles the dock closed');
   ok(!!q('#wexp'), 'expand button in wheel head');
-  ok(/body\.wdock:not\(\.wfull\) \.wrap\{padding-left:calc\(min\(34vw,172px\)/.test(html), 'list makes room for the thin LEFT dock');
-  ok(/body\.wdock:not\(\.wfull\) \.mini\{left:calc\(min\(34vw,172px\)/.test(html), 'mini player shifts right of the left dock');
+  ok(/main\.wrap\{padding-bottom:138px\}/.test(html) && !/\.wrap\{padding-bottom:138px\}/.test(html.replace('main.wrap{padding-bottom:138px}','')), 'bottom padding scoped to main only (no phantom header band)');
+  ok(/body\.wdock:not\(\.wfull\) main\.wrap\{padding-left:calc\(min\(30vw,210px\)/.test(html), 'wide screens push content for the thin dock');
   w.AZZM.openWheel();
   await wait(60);
   w.AZZM.setWheelFull(true);
@@ -738,7 +751,7 @@ setTimeout(async () => {
 
   /* G · assets */
   const sw = fs.readFileSync('/home/user/Azz_Music/sw.js', 'utf8');
-  ok(/azzmusic-v25/.test(sw), 'sw cache azzmusic-v25');
+  ok(/azzmusic-v26/.test(sw), 'sw cache azzmusic-v26');
   ['icon-32.png', 'icon-192.png', 'icon-512.png', 'icon-maskable-512.png'].forEach(f =>
     ok(fs.existsSync('/home/user/Azz_Music/' + f), 'icon: ' + f));
 
