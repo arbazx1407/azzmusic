@@ -666,8 +666,8 @@ setTimeout(async () => {
   await wait(60);
   ok(w.AZZM.wheelOpen() === false, 'bottom nav disc toggles the dock closed');
   ok(!!q('#wexp'), 'expand button in wheel head');
-  ok(/body\.wdock:not\(\.wfull\) \.wrap\{padding-right/.test(html), 'list makes room for the side dock');
-  ok(/body\.wdock:not\(\.wfull\) \.mini\{left:8px/.test(html), 'mini player shifts left of the dock');
+  ok(/body\.wdock:not\(\.wfull\) \.wrap\{padding-left:calc\(min\(34vw,172px\)/.test(html), 'list makes room for the thin LEFT dock');
+  ok(/body\.wdock:not\(\.wfull\) \.mini\{left:calc\(min\(34vw,172px\)/.test(html), 'mini player shifts right of the left dock');
   w.AZZM.openWheel();
   await wait(60);
   w.AZZM.setWheelFull(true);
@@ -730,7 +730,7 @@ setTimeout(async () => {
 
   /* G · assets */
   const sw = fs.readFileSync('/home/user/Azz_Music/sw.js', 'utf8');
-  ok(/azzmusic-v23/.test(sw), 'sw cache azzmusic-v23');
+  ok(/azzmusic-v24/.test(sw), 'sw cache azzmusic-v24');
   ['icon-32.png', 'icon-192.png', 'icon-512.png', 'icon-maskable-512.png'].forEach(f =>
     ok(fs.existsSync('/home/user/Azz_Music/' + f), 'icon: ' + f));
 
