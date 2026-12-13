@@ -561,6 +561,31 @@ body.wdock:not(.wfull) .whint{display:none}
 body.wdock:not(.wfull) #wfx{opacity:.55}
 body.wdock:not(.wfull) .wrap{padding-left:calc(min(34vw,172px) + 8px)}
 body.wdock:not(.wfull) .mini{left:calc(min(34vw,172px) + 8px);transform:none;width:calc(100% - min(34vw,172px) - 24px)}
+/* --- v25: wide screens -> main menu as thin vertical left rail --- */
+@media (min-width:960px){
+  body:not(.wfull) header{position:fixed;top:0;bottom:0;left:0;width:252px;overflow-y:auto;overflow-x:hidden;
+    background:#fff;border-right:2px solid #26262a;border-bottom:none;z-index:25;padding:10px 10px 22px;scrollbar-width:thin}
+  body.wdock:not(.wfull) header{left:min(34vw,172px)}
+  body:not(.wfull) header .wrap{max-width:none;margin:0;padding:0}
+  body:not(.wfull) .hrow{display:grid;grid-template-columns:auto 1fr;gap:8px;padding:4px 0 10px}
+  body:not(.wfull) .hrow .blogo{width:44px;height:44px}
+  body:not(.wfull) .hrow .hbtn{width:100%;height:44px}
+  body:not(.wfull) .tbar{flex-direction:column;align-items:stretch;gap:8px;padding-bottom:10px}
+  body:not(.wfull) .tbar .srch{flex:none}
+  body:not(.wfull) .tbar .btn{flex:none;width:100%}
+  body:not(.wfull) .tabs{flex-direction:column;align-items:stretch;gap:2px;padding-bottom:8px}
+  body:not(.wfull) .tabs button{text-align:left;padding:7px 2px}
+  body:not(.wfull) .chips{flex-direction:column;align-items:stretch;overflow:visible;padding-bottom:4px}
+  body:not(.wfull) .chip{justify-content:flex-start}
+  body:not(.wfull) main.wrap{max-width:none;margin:0;padding:18px 26px 150px calc(252px + 22px)}
+  body.wdock:not(.wfull) main.wrap{padding-left:calc(min(34vw,172px) + 252px + 22px)}
+  body:not(.wfull) .mini{left:calc(252px + 22px);right:26px;transform:none;width:auto}
+  body.wdock:not(.wfull) .mini{left:calc(min(34vw,172px) + 252px + 22px)}
+  body:not(.wfull) .bnav{left:calc(50% + 137px)}
+  body.wdock:not(.wfull) .bnav{left:calc(50% + (min(34vw,172px) + 252px)/2)}
+  body:not(.wfull) .hero{padding-top:22px}
+  body:not(.wfull) .ashelf{max-width:100%}
+}
 .hero{padding:16px 4px 10px}
 .hero h1{font:900 24px var(--f);color:var(--ink);letter-spacing:-.01em}
 .hero p{font:700 11.5px var(--f);color:var(--mut);margin-top:3px}
@@ -2482,8 +2507,12 @@ function closeWheel(){
   if(WRAF){cancelAnimationFrame(WRAF);WRAF=null;}
 }
 function setDockTop(){
-  var h=document.querySelector("header");
-  try{$("wheelmode").style.setProperty("--docktop",((h&&h.offsetHeight)||104)+"px");}catch(e){}
+  var top=0;
+  try{
+    if(window.matchMedia&&window.matchMedia("(min-width:960px)").matches)top=0;
+    else{var h=document.querySelector("header");top=(h&&h.offsetHeight)||104;}
+  }catch(e){top=104;}
+  try{$("wheelmode").style.setProperty("--docktop",top+"px");}catch(e){}
 }
 try{
   if(window.ResizeObserver){

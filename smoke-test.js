@@ -612,6 +612,14 @@ setTimeout(async () => {
   ok(/Posters|poster/i.test(q('#toast').textContent), 'posters button runs library scan with progress toast');
 
 
+  /* WH · v25 menu rail */
+  ok(/@media \(min-width:960px\)\{/.test(html), 'wide-screen breakpoint for the menu rail');
+  ok(/body:not\(\.wfull\) header\{position:fixed;top:0;bottom:0;left:0;width:252px/.test(html), 'main menu becomes fixed left rail on wide screens');
+  ok(/body:not\(\.wfull\) \.tbar\{flex-direction:column/.test(html), 'toolbar stacks vertically in the rail');
+  ok(/body:not\(\.wfull\) \.tabs\{flex-direction:column/.test(html), 'tabs stack vertically in the rail');
+  ok(/body:not\(\.wfull\) main\.wrap\{max-width:none;margin:0;padding:18px 26px 150px calc\(252px \+ 22px\)/.test(html), 'content pane fills the rest of the width');
+  ok(/matchMedia\("\(min-width:960px\)"\)\.matches\)top=0/.test(html), 'dock tops at zero in rail mode');
+
   /* WH · v23 layout fixes */
   ok(/html\{-webkit-text-size-adjust:100%;text-size-adjust:100%\}/.test(html), 'mobile font inflation disabled (header stays compact)');
   ok(/\.htxt\{flex:1;min-width:0;overflow:hidden\}/.test(html), 'pixel title clipped inside its column');
@@ -730,7 +738,7 @@ setTimeout(async () => {
 
   /* G · assets */
   const sw = fs.readFileSync('/home/user/Azz_Music/sw.js', 'utf8');
-  ok(/azzmusic-v24/.test(sw), 'sw cache azzmusic-v24');
+  ok(/azzmusic-v25/.test(sw), 'sw cache azzmusic-v25');
   ['icon-32.png', 'icon-192.png', 'icon-512.png', 'icon-maskable-512.png'].forEach(f =>
     ok(fs.existsSync('/home/user/Azz_Music/' + f), 'icon: ' + f));
 
