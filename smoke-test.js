@@ -612,6 +612,34 @@ setTimeout(async () => {
   ok(/Posters|poster/i.test(q('#toast').textContent), 'posters button runs library scan with progress toast');
 
 
+  /* WH · v27 concept pack */
+  ok(!!q('#viewbtn'), 'view toggle button in tabs row');
+  ok(qa('.huddiv').length === 2, 'HUD dividers above hero and player title');
+  ok(!!q('#hudbar') && !!q('#hboost') && !!q('#hshift') && !!q('#hshield') && !!q('#hstrike'), 'echo-system state chips in player');
+  ok(/clip-path:polygon\(0 0,100% 0,100% calc\(100% - 12px\)/.test(html), 'toast is an angular speech bubble');
+  ok(/body\[data-theme=wave\] #statcard[^{]*\{clip-path:polygon\(0 12px,12px 0/.test(html), 'HUD clipped corners on stat card');
+  ok(/WGL=\[\]/.test(html) && /glitchslide/.test(html) && /caspin/.test(html), 'glitch shapes + cassette reel spin wired');
+
+  w.AZZM.setView('grid');
+  await wait(60);
+  ok(w.AZZM.view() === 'grid', 'cassette wall view on');
+  const casN = qa('.cas').length;
+  ok(casN === w.AZZM.lib().length && casN > 1, 'every song is a cassette card');
+  ok(!!q('.cas .caswin .reel') && !!q('.cas .caslab .cast1'), 'cassette has label + reel window');
+  const gcid = w.AZZM.lib().slice().sort((a, b) => (b.added || 0) - (a.added || 0))[0].id;
+  q('.cas').dispatchEvent(new w.MouseEvent('click', { bubbles: true }));
+  await wait(120);
+  ok(w.AZZM.cur() === gcid, 'tapping a cassette plays it');
+  ok(!!q('.cas.on'), 'playing cassette highlighted');
+  ok(q('#hudseg').children.length === 14, 'HUD segment bar built');
+  w.AZZM.setEnh(true);
+  ok(q('#hboost').classList.contains('on') && q('#hudod').hidden === false, 'BOOST chip + OVERDRIVE glow with enhancer');
+  w.AZZM.setEnh(false);
+  ok(!q('#hboost').classList.contains('on') && q('#hudod').hidden === true, 'BOOST chip clears');
+  w.AZZM.setView('list');
+  await wait(60);
+  ok(w.AZZM.view() === 'list' && qa('#list .row').length > 1, 'back to list view');
+
   /* WH · v26 space management */
   ok(/grid-template-columns:auto 50px 1fr auto auto/.test(html), 'row grid keeps every control on one line');
   ok(!!q('#list .row .rts'), 'row tools wrapped in one flex cell');
@@ -658,7 +686,7 @@ setTimeout(async () => {
   ok(/images\.weserv\.nl/.test(html), 'posters downloaded through CORS proxy (saved locally)');
   ok(/async function artFor\(id,silent\)/.test(html), 'art pipeline supports silent mode (no mid-play re-renders)');
   ok(/setTimeout\(r2,PLAYING\?900:420\)/.test(html), 'auto scan slows down while music plays (no glitching)');
-  ok(!!q('#tabs') && q('#tabs').children.length === 4, 'Overview/Songs/Album/Artist tabs');
+  ok(!!q('#tabs') && qa('#tabs > button[data-srt]').length === 4, 'Overview/Songs/Album/Artist tabs');
   ok(!!q('#pwave'), 'sticker waveform card in player');
   ok(w.AZZM.imgProxy('https://cdn.x/a.jpg').indexOf('https://images.weserv.nl/?url=') === 0, 'imgProxy builds proxy url');
 
@@ -751,7 +779,7 @@ setTimeout(async () => {
 
   /* G · assets */
   const sw = fs.readFileSync('/home/user/Azz_Music/sw.js', 'utf8');
-  ok(/azzmusic-v26/.test(sw), 'sw cache azzmusic-v26');
+  ok(/azzmusic-v27/.test(sw), 'sw cache azzmusic-v27');
   ['icon-32.png', 'icon-192.png', 'icon-512.png', 'icon-maskable-512.png'].forEach(f =>
     ok(fs.existsSync('/home/user/Azz_Music/' + f), 'icon: ' + f));
 
