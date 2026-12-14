@@ -769,6 +769,10 @@ setTimeout(async () => {
   ok(qa('#wring .witem').length === Math.min(wCount, 100), 'arc cards rendered');
   ok(!!q('#wring .witem.front'), 'one card sits at the front');
   ok(qa('#wring .wpb').length === Math.min(wCount, 100), 'every card has its own play button');
+  ok(/function wtick\(\)/.test(html) && /function wchime\(\)/.test(html) && /azzm_wsnd/.test(html), 'wheel tick + settle chime with pref');
+  ok(/\.wstage::after\{[^}]*border-left:14px solid var\(--acc\)/.test(html), 'neon notch pointer on wheel stage');
+  ok(/\.wstage\.settle\{box-shadow:inset 0 0 60px/.test(html) && /\.wheelmode\.fast \.witem\{filter:blur/.test(html), 'settle flash + speed blur');
+  ok(/body\.wfull \.witem\{width:min\(88vw,460px\)/.test(html), 'expanded wheel gets bigger cards');
 
   const th0 = w.AZZM.wheelTheta();
   q('#wstage').dispatchEvent(new w.MouseEvent('pointerdown', { bubbles: true, clientY: 300 }));
@@ -807,6 +811,21 @@ setTimeout(async () => {
   q('#wshuf').dispatchEvent(new w.MouseEvent('click', { bubbles: true }));
   ok(w.AZZM.shuf() === shufBefore, 'wheel shuffle toggles back');
 
+  const frontBefore = q('#wring .witem.front').getAttribute('data-wi');
+  q('#wdn').dispatchEvent(new w.MouseEvent('click', { bubbles: true }));
+  await wait(500);
+  ok(q('#wring .witem.front').getAttribute('data-wi') !== frontBefore, 'nudge down moves the front card');
+  const wf = q('#wfindin');
+  wf.value = 'zzzz-no-match'; wf.dispatchEvent(new w.Event('input', { bubbles: true }));
+  await wait(60);
+  ok(qa('#wring .witem').length === 0, 'wheel filter narrows the ring');
+  wf.value = ''; wf.dispatchEvent(new w.Event('input', { bubbles: true }));
+  await wait(60);
+  ok(qa('#wring .witem').length === Math.min(wCount, 100), 'clearing filter restores the ring');
+  q('#wturbo').dispatchEvent(new w.MouseEvent('click', { bubbles: true }));
+  await wait(2600);
+  ok(w.AZZM.cur() != null, 'turbo spin settles and auto-plays');
+
   w.AZZM.closeWheel();
   await wait(60);
   ok(w.AZZM.wheelOpen() === false && q('#wheelmode').hidden === true, 'EXIT closes the wheel');
@@ -814,7 +833,7 @@ setTimeout(async () => {
 
   /* G · assets */
   const sw = fs.readFileSync('/home/user/Azz_Music/sw.js', 'utf8');
-  ok(/azzmusic-v29/.test(sw), 'sw cache azzmusic-v29');
+  ok(/azzmusic-v30/.test(sw), 'sw cache azzmusic-v30');
   ['icon-32.png', 'icon-192.png', 'icon-512.png', 'icon-maskable-512.png'].forEach(f =>
     ok(fs.existsSync('/home/user/Azz_Music/' + f), 'icon: ' + f));
 

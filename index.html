@@ -719,6 +719,42 @@ header{background:color-mix(in srgb,#05070d 84%,transparent);border-bottom:2px s
 ::selection{background:var(--acc);color:var(--acc-ink)}
 :focus-visible{outline:2px solid var(--acc);outline-offset:2px}
 .msheet,.sheet,dialog,.mbox{background:var(--card);border-color:var(--bdc);border-radius:0}
+/* --- v30 WHEEL PRO --- */
+.whead{background:linear-gradient(180deg,var(--card),var(--card2));border-bottom:2px solid var(--line2);flex-wrap:wrap;gap:8px;padding:10px 12px}
+.wbrand{background:linear-gradient(135deg,var(--acc),var(--s2));border-color:#05070d;box-shadow:0 0 16px color-mix(in srgb,var(--acc) 55%,transparent);animation:logop 3.2s ease-in-out infinite alternate}
+.wttl{display:none}
+.wnow{flex:1;min-width:0;display:flex;align-items:center;gap:8px}
+.wnow img{width:34px;height:34px;flex:none;border-radius:8px;border:2px solid #05070d;object-fit:cover}
+.wnowtx{min-width:0}
+.wnow b{display:block;font:900 12px var(--f);color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.wnow i{display:block;font:700 8.5px var(--fm);font-style:normal;color:var(--mut);letter-spacing:.08em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.wtools{display:flex;gap:6px;align-items:center;margin-left:auto}
+.wtb{width:30px;height:30px;flex:none;display:grid;place-items:center;background:var(--card2);border:2px solid var(--line2);color:var(--ink);cursor:pointer;
+  clip-path:polygon(6px 0,100% 0,100% calc(100% - 6px),calc(100% - 6px) 100%,0 100%,0 6px)}
+.wtb .ic{width:14px;height:14px}
+.wtb.on{background:var(--acc);color:var(--acc-ink);box-shadow:0 0 12px color-mix(in srgb,var(--acc) 60%,transparent)}
+#wturbo{color:#ffd21f;border-color:#ffd21f}
+.whead .carx{background:var(--card2);color:var(--ink);border-color:var(--line2)}
+.wfind{position:absolute;left:0;right:0;top:56px;padding:6px 12px 0;z-index:6}
+.wfind input{width:100%;background:#050a14;border:2px solid var(--line2);color:var(--ink);font:700 11px var(--fm);letter-spacing:.1em;text-transform:uppercase;padding:7px 10px;
+  clip-path:polygon(8px 0,100% 0,100% calc(100% - 8px),calc(100% - 8px) 100%,0 100%,0 8px)}
+.wfind input:focus{outline:none;box-shadow:0 0 0 2px color-mix(in srgb,var(--acc) 40%,transparent)}
+.wstage{top:96px}
+.wstage::after{content:"";position:absolute;left:6px;top:50%;width:0;height:0;transform:translateY(-50%);
+  border-left:14px solid var(--acc);border-top:9px solid transparent;border-bottom:9px solid transparent;
+  filter:drop-shadow(0 0 8px var(--acc));z-index:120;pointer-events:none}
+.wstage.settle{box-shadow:inset 0 0 60px color-mix(in srgb,var(--acc) 35%,transparent)}
+.wheelmode.fast .witem{filter:blur(.7px) saturate(1.25)}
+.witem{background:linear-gradient(180deg,var(--card),var(--card2));border-color:#05070d;border-radius:10px;
+  box-shadow:4px 4px 0 #05070d,0 0 14px color-mix(in srgb,var(--acc) 22%,transparent)}
+.witem .wlb{color:var(--ink)}
+.witem .wdur{color:var(--mut)}
+.witem .wph{background:#0d1728;color:var(--mut);border-color:#05070d}
+.witem .wpb{background:var(--card2);color:var(--ink);border-color:#05070d;border-radius:8px}
+.witem.front{box-shadow:5px 5px 0 #05070d,0 0 26px color-mix(in srgb,var(--acc) 55%,transparent);border-color:var(--line2)}
+body.wfull .witem{width:min(88vw,460px);height:74px}
+body.wfull .witem img,body.wfull .witem .wph{width:56px;height:56px}
+body.wfull .witem .wlb{font-size:15px}
 body[data-theme=wave] .btn.pri,body[data-theme=wave] .pbtn,body[data-theme=wave] .big,
 body[data-theme=wave] .aplay,body[data-theme=wave] #fdown,body[data-theme=wave] .bni.on{box-shadow:3px 3px 0 rgba(38,38,42,.32),0 0 14px rgba(34,211,238,.6)}
 body[data-theme=wave] .wplay{box-shadow:3.5px 3.5px 0 rgba(38,38,42,.4),0 0 22px rgba(34,211,238,.8)}
@@ -972,10 +1008,17 @@ main.wrap{padding-bottom:138px}
   <canvas id="wfx"></canvas>
   <div class="whead">
     <span class="wbrand" id="wbrand"></span>
-    <span class="wttl">SPIN WHEEL</span>
-    <button class="carx wexp" id="wexp" type="button" aria-label="Expand wheel"></button>
-    <button class="carx" id="wx" type="button">EXIT</button>
+    <span class="wnow"><img id="wnowth" alt="" hidden><span class="wnowtx"><b id="wnowt">SPIN WHEEL</b><i id="wnowa">rest it on a song — it plays itself</i></span></span>
+    <span class="wtools">
+      <button class="wtb" id="wup" type="button" aria-label="Nudge up"></button>
+      <button class="wtb" id="wdn" type="button" aria-label="Nudge down"></button>
+      <button class="wtb" id="wturbo" type="button" aria-label="Turbo spin"></button>
+      <button class="wtb" id="wsnd" type="button" aria-label="Wheel sounds"></button>
+      <button class="carx wexp" id="wexp" type="button" aria-label="Expand wheel"></button>
+      <button class="carx" id="wx" type="button">EXIT</button>
+    </span>
   </div>
+  <div class="wfind"><input id="wfindin" type="search" placeholder="FILTER THE WHEEL…" aria-label="Filter wheel"></div>
   <div class="wstage" id="wstage">
     <div class="wrim"></div>
     <div class="wrim2"></div>
@@ -1024,6 +1067,8 @@ main.wrap{padding-bottom:138px}
 var IC={
 home:'<path d="M4 11.2 12 4.4l8 6.8"/><path d="M6.4 10v9.6h11.2V10"/>',
 exp:'<path d="M9 4H4v5M15 4h5v5M9 20H4v-5M15 20h5v-5"/>',
+zap:'<path d="M13 2 4 14h6l-1 8 9-12h-6l1-8Z"/>',
+dn:'<path d="M12 4.5v10"/><path d="m7.5 10.5 4.5 4.5 4.5-4.5"/><path d="M5 19.5h14"/>',
 grid:'<rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/>',
 sq:'<path d="M4 9h5V4M20 9h-5V4M4 15h5v5M20 15h-5v5"/>',
 gear:'<circle cx="12" cy="12" r="3.1"/><path d="M12 3v2.6M12 18.4V21M3 12h2.6M18.4 12H21M5.6 5.6l1.9 1.9M16.5 16.5l1.9 1.9M18.4 5.6l-1.9 1.9M7.5 16.5l-1.9 1.9"/>',
@@ -2703,9 +2748,15 @@ function waveTick(){
   WAVEON=on;
 }
 /* ---------- v19: spin wheel ---------- */
+var WACTX=null,WSND=lsGet("azzm_wsnd",1);
+function wactx(){if(!WACTX){try{WACTX=new (window.AudioContext||window.webkitAudioContext)();}catch(e){}}if(WACTX&&WACTX.state==="suspended"){try{WACTX.resume();}catch(e){}}return WACTX;}
+function wbeep(f,d,g,type){if(!WSND)return;var c=wactx();if(!c)return;try{var o=c.createOscillator(),v=c.createGain();o.type=type||"square";o.frequency.value=f;v.gain.value=g||.03;v.gain.exponentialRampToValueAtTime(.0001,c.currentTime+(d||.03));o.connect(v);v.connect(c.destination);o.start();o.stop(c.currentTime+(d||.03)+.02);}catch(e){}}
+function wtick(){wbeep(1800+Math.random()*400,.02,.022);}
+function wchime(){wbeep(740,.09,.04,"triangle");setTimeout(function(){wbeep(1180,.12,.04,"triangle");},90);}
 var WOPEN=false,WTH=0,WVEL=0,WITEMS=[],WRAF=null,WFRONT=-1,WSNAP=null,WDRAG=false,WLY=0,WMOVED=0,WPLAYST="",WSTEP=15,WPEND=false,WAUTOPLAY=-1;
 var WFXP=[],WFXC=null,WFXR=null,WGL=[];
-function wheelItems(){return filtered().slice(0,100);}
+var WQUERY="";
+function wheelItems(){var l=filtered();if(WQUERY){var q=WQUERY.toLowerCase();l=l.filter(function(r){return ((r.title||"")+" "+(r.artist||"")).toLowerCase().indexOf(q)>=0;});}return l.slice(0,100);}
 function buildWheel(){
   WITEMS=wheelItems();
   $("wring").innerHTML=WITEMS.map(function(r,i){
@@ -2746,7 +2797,16 @@ function layoutWheel(){
     }
     var fr=WITEMS[front];
     if(fr)$("wplayic").innerHTML=iconSVG(CUR===fr.id&&PLAYING?"pause":"play");
+    wreadout();
+    if(WDRAG||WSNAP!=null||Math.abs(WVEL)>.6)wtick();
   }
+}
+function wreadout(){
+  var t=$("wnowt"),a=$("wnowa"),im=$("wnowth");if(!t)return;
+  var fr=WITEMS[WFRONT];
+  if(!fr){t.textContent="SPIN WHEEL";a.textContent="rest it on a song — it plays itself";im.hidden=true;return;}
+  t.textContent=fr.title;a.textContent=(fr.artist||"Unknown artist")+" · "+fmt(fr.dur||0);
+  if(fr._th){im.src=fr._th;im.hidden=false;}else{im.hidden=true;}
 }
 function wheelLoop(){
   WRAF=requestAnimationFrame(wheelLoop);
@@ -2755,12 +2815,14 @@ function wheelLoop(){
     if(Math.abs(WSNAP-WTH)<.4){WTH=WSNAP;WSNAP=null;}
     layoutWheel();return;
   }
-  if(!WDRAG&&Math.abs(WVEL)>.02){WTH+=WVEL;WVEL*=.95;layoutWheel();}
+  if(!WDRAG&&Math.abs(WVEL)>.02){WTH+=WVEL;WVEL*=.95;layoutWheel();$("wheelmode").classList.toggle("fast",Math.abs(WVEL)>7);}
   else if(!WDRAG){
     var t=-Math.round(-WTH/WSTEP)*WSTEP;
     if(Math.abs(t-WTH)>.3){WTH+=(t-WTH)*.2;layoutWheel();}
     else if(WPEND&&WFRONT>=0){
       WPEND=false;WAUTOPLAY=WFRONT;
+      wchime();try{if(navigator.vibrate)navigator.vibrate(12);}catch(e){}
+      (function(){var ws=$("wstage");ws.classList.add("settle");setTimeout(function(){ws.classList.remove("settle");},450);})();
       var ar=WITEMS[WFRONT];
       if(ar){
         if(CUR===ar.id){if(!PLAYING)toggle();}
@@ -2809,6 +2871,8 @@ function openWheel(){
   WOPEN=true;$("wheelmode").hidden=false;document.body.classList.add("wdock");lsSet("azzm_dock2",1);
   setDockTop();setWexpIcon();
   $("wbrand").innerHTML=iconSVG("disc");
+  $("wup").innerHTML=iconSVG("up");$("wdn").innerHTML=iconSVG("dn");$("wturbo").innerHTML=iconSVG("zap");
+  syncWsnd();wreadout();
   $("wrep").innerHTML=iconSVG("rep");$("wprev").innerHTML=iconSVG("prev");
   $("wnext").innerHTML=iconSVG("next");$("wshuf").innerHTML=iconSVG("shuf");
   $("wshuf").classList.toggle("on",SHUF);$("wrep").classList.toggle("on",REP>0);
@@ -2844,6 +2908,31 @@ function toggleWheelFull(){
 window.addEventListener("resize",function(){if(WOPEN){setDockTop();layoutWheel();}});
 $("whbtn").addEventListener("click",function(){if(WOPEN)closeWheel();else openWheel();});
 $("bnwheel").addEventListener("click",function(){if(WOPEN)closeWheel();else openWheel();});
+function syncWsnd(){$("wsnd").innerHTML=iconSVG(WSND?"vol":"mute");$("wsnd").classList.toggle("on",!!WSND);}
+$("wsnd").addEventListener("click",function(){WSND=WSND?0:1;lsSet("azzm_wsnd",WSND);syncWsnd();toast(WSND?"Wheel sounds on":"Wheel sounds off");});
+$("wup").addEventListener("click",function(){WSNAP=WTH-WSTEP;WVEL=0;WPEND=false;WMOVED=0;wtick();});
+$("wdn").addEventListener("click",function(){WSNAP=WTH+WSTEP;WVEL=0;WPEND=false;WMOVED=0;wtick();});
+$("wturbo").addEventListener("click",function(){WVEL=(Math.random()<.5?-1:1)*(15+Math.random()*9);WSNAP=null;WPEND=true;WMOVED=0;wbeep(320,.12,.05,"sawtooth");});
+$("wfindin").addEventListener("input",function(){WQUERY=this.value.trim();buildWheel();wreadout();});
+document.addEventListener("keydown",function(e){
+  if(!WOPEN)return;
+  if(e.key==="ArrowUp"){$("wup").click();e.preventDefault();}
+  else if(e.key==="ArrowDown"){$("wdn").click();e.preventDefault();}
+});
+var WLPT=null,WLPB=null,WLPX=0,WLPY=0;
+$("wring").addEventListener("pointerdown",function(e){
+  var b=e.target.closest?e.target.closest("[data-wi]"):null;if(!b)return;
+  WLPB=b;WLPX=e.clientX;WLPY=e.clientY;
+  WLPT=setTimeout(function(){WLPT=null;
+    var i=parseInt(WLPB.getAttribute("data-wi"),10);var r=WITEMS[i];
+    if(r){toggleFav(r.id);buildWheel();wreadout();}
+    WDRAG=false;WVEL=0;WSNAP=null;
+  },520);
+});
+["pointerup","pointercancel"].forEach(function(ev){$("wring").addEventListener(ev,function(){if(WLPT){clearTimeout(WLPT);WLPT=null;}});});
+$("wring").addEventListener("pointermove",function(e){
+  if(WLPT&&Math.abs(e.clientX-WLPX)+Math.abs(e.clientY-WLPY)>10){clearTimeout(WLPT);WLPT=null;}
+});
 $("wexp").addEventListener("click",toggleWheelFull);
 $("wx").addEventListener("click",function(){
   if(document.body.classList.contains("wfull")){document.body.classList.remove("wfull");setWexpIcon();layoutWheel();}
